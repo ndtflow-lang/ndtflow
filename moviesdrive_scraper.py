@@ -1,167 +1,195 @@
-import json
 import os
 import re
+import json
 import time
 from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-# ===== SETTINGS (यहाँ से लिमिट और URL बदलें) =====
-BASE_URL = "https://moviesdrives.bid/"
+# ==================== SETTINGS ====================
+START_URL = "https://new7.moviesdrive.cyou/"
 OUTPUT_FILE = "movies_play.json"
-STATE_FILE = "scraper_state.json"
+STATE_FILE = "moviesdrive_state.json"
+MAX_PAGES_PER_RUN = 5       # एक बार में कितने पेज चेक होंगे (0 रखने पर अनलिमिटेड चलेगा)
+TOTAL_PAGES_ESTIMATE = 640  # टाइमिंग का अंदाज़ा लगाने के लिए
+# ==================================================
 
-MAX_PAGES_PER_RUN = 5        # अभी टेस्ट के लिए 5 पेज (बाद में 10 या 20 कर सकते हैं)
-TOTAL_PAGES_LIMIT = 640      # कुल पेज
-DELAY_BETWEEN_PAGES = 1.5    # हर पेज के बीच का ब्रेक (सेकंड में)
-REQUEST_TIMEOUT = 15
-
-HEADERS = {
+headers = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/128.0.0.0 Safari/537.36"
-    ),
-    "Accept-Language": "en-US,en;q=0.9",
+        "Chrome/120.0.0.0 Safari/537.36"
+    )
 }
 
 
-def load_json(path, default):
-    if os.path.exists(path):
+def load_json(filepath, default_val):
+    if os.path.exists(filepath):
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
-            return default
-    return default
+            pass
+    return default_val
 
 
-def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
+def save_json(filepath, data):
+    # सुरक्षित सेविंग ताकि फाइल करप्ट न हो
+    temp_path = filepath + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(temp_path, filepath)
 
 
-def get_page_url(page_num):
-    if page_num == 1:
-        return BASE_URL
-    return urljoin(BASE_URL, f"page/{page_num}/")
+def make_key(title):
+    """डुप्लीकेट रोकने के लिए टाइटल से एक साफ़ की बनाएं"""
+    return re.sub(r"\s+", " ", str(title or "").strip().lower())
 
 
-def extract_movies_from_page(html):
-    soup = BeautifulSoup(html, "html.parser")
-    items = []
+def get_direct_play_link(session, post_url):
+    """पोस्टर के अंदर जाकर 'WATCH ONLINE' वाला डायरेक्ट प्ले लिंक निकालें"""
+    try:
+        res = session.get(post_url, headers=headers, timeout=15)
+        res.encoding = "utf-8"
+        if res.status_code != 200:
+            return ""
 
-    # MoviesDrive जैसे कार्ड लेआउट के लिए
-    articles = soup.select("article, .post, .movie-item, .thumb")
-    if not articles:
-        articles = soup.find_all("a", href=True)
+        soup = BeautifulSoup(res.text, "html.parser")
 
-    seen_links = set()
-
-    for node in articles:
-        a_tag = node if node.name == "a" else node.find("a", href=True)
-        if not a_tag:
-            continue
-
-        link = urljoin(BASE_URL, a_tag["href"].strip())
-        if not link.startswith("http") or link in seen_links:
-            continue
-
-        # अनावश्यक लिंक हटाएं
-        if any(x in link for x in ["/category/", "/tag/", "/page/", "#", "t.me/"]):
-            continue
-
-        img_tag = node.find("img")
-        img_url = ""
-        if img_tag:
-            img_url = (
-                img_tag.get("data-src")
-                or img_tag.get("data-lazy-src")
-                or img_tag.get("src")
-                or ""
-            ).strip()
-
-        title = (
-            a_tag.get("title")
-            or (img_tag.get("alt") if img_tag else "")
-            or a_tag.get_text(" ", strip=True)
-        )
-        title = re.sub(r"\s+", " ", title).strip()
-
-        if len(title) < 3:
-            continue
-
-        seen_links.add(link)
-        items.append({
-            "title": title,
-            "image": img_url,
-            "link": link,
-        })
-
-    return items
+        for a in soup.find_all("a", href=True):
+            text = a.get_text(strip=True).upper()
+            href = a["href"].strip()
+            if "WATCH ONLINE" in text or "playdrive.vip" in href:
+                return urljoin(post_url, href)
+    except Exception as e:
+        print(f"    [Error] Play link failed ({post_url}): {e}")
+    return ""
 
 
 def main():
     start_time = time.time()
 
-    state = load_json(STATE_FILE, {"last_page": 0})
-    existing_movies = load_json(OUTPUT_FILE, [])
-    existing_keys = {m.get("link") or m.get("title") for m in existing_movies}
+    state = load_json(STATE_FILE, {"next_url": START_URL, "initial_scan_done": False})
+    initial_done = state.get("initial_scan_done", False)
+    current_url = START_URL if initial_done else state.get("next_url", START_URL)
 
-    start_page = state.get("last_page", 0) + 1
-    if start_page > TOTAL_PAGES_LIMIT:
-        print(f"सभी {TOTAL_PAGES_LIMIT} पेज पूरे हो चुके हैं! दोबारा शुरू करने के लिए {STATE_FILE} रीसेट करें।")
-        return
+    data = load_json(OUTPUT_FILE, [])
+    index_map = {make_key(item.get("title")): idx for idx, item in enumerate(data)}
 
-    end_page = min(start_page + MAX_PAGES_PER_RUN - 1, TOTAL_PAGES_LIMIT)
-    print(f"स्क्रैपिंग शुरू: पेज {start_page} से {end_page} तक (कुल {end_page - start_page + 1} पेज)")
+    pages_done = 0
+    total_added = 0
+    new_insert_pos = 0
 
     session = requests.Session()
-    session.headers.update(HEADERS)
+    session.headers.update(headers)
 
-    added_count = 0
-    pages_done = 0
+    print(f"Mode: {'Auto-Update (Top Insert)' if initial_done else 'Initial Scan (Bottom Append)'}")
+    print(f"Starting URL: {current_url}")
 
-    for page_num in range(start_page, end_page + 1):
-        url = get_page_url(page_num)
+    while current_url:
+        if MAX_PAGES_PER_RUN > 0 and pages_done >= MAX_PAGES_PER_RUN:
+            print(f"\nBatch limit ({MAX_PAGES_PER_RUN} pages) reached. Saving state.")
+            break
+
+        print(f"\n=== Scraping Page: {current_url} ===")
         try:
-            resp = session.get(url, timeout=REQUEST_TIMEOUT)
-            if resp.status_code != 200:
-                print(f"[पेज {page_num}] HTTP {resp.status_code} मिला — स्किप कर रहा हूँ।")
+            res = session.get(current_url, timeout=15)
+            res.encoding = "utf-8"
+            if res.status_code != 200:
+                print(f"Failed to load page (Status {res.status_code})")
+                break
+        except Exception as e:
+            print(f"Page load error: {e}")
+            break
+
+        soup = BeautifulSoup(res.text, "html.parser")
+        cards = soup.select("div.poster-card")
+        if not cards:
+            print("No poster cards found. Reached end.")
+            state["initial_scan_done"] = True
+            state["next_url"] = START_URL
+            save_json(STATE_FILE, state)
+            break
+
+        added_count = 0
+
+        for card in cards:
+            a_tag = card.find_parent("a", href=True)
+            img_tag = card.select_one("img")
+            title_tag = card.select_one("p.poster-title")
+
+            if not a_tag or not title_tag:
                 continue
 
-            found = extract_movies_from_page(resp.text)
-            page_new = 0
-            for movie in found:
-                key = movie["link"]
-                if key not in existing_keys:
-                    existing_movies.append(movie)
-                    existing_keys.add(key)
-                    added_count += 1
-                    page_new += 1
+            post_url = urljoin(current_url, a_tag["href"].strip())
+            title = title_tag.get_text(strip=True)
+            image = ""
+            if img_tag and img_tag.has_attr("src"):
+                image = urljoin(current_url, img_tag["src"].strip())
 
-            pages_done += 1
-            state["last_page"] = page_num
+            key = make_key(title)
+
+            if key in index_map:
+                continue
+
+            print(f"  Fetching play link: {title}")
+            play_link = get_direct_play_link(session, post_url)
+
+            if not play_link:
+                print("    [Skipped] Play link not found.")
+                continue
+
+            item = {
+                "title": title,
+                "image": image,
+                "link": play_link
+            }
+
+            if initial_done:
+                data.insert(new_insert_pos, item)
+                index_map = {
+                    k: (v + 1 if v >= new_insert_pos else v)
+                    for k, v in index_map.items()
+                }
+                index_map[key] = new_insert_pos
+                new_insert_pos += 1
+            else:
+                data.append(item)
+                index_map[key] = len(data) - 1
+
+            added_count += 1
+            total_added += 1
+            print(f"    [Added] {title}")
+            time.sleep(0.5)
+
+        save_json(OUTPUT_FILE, data)
+        pages_done += 1
+
+        next_btn = soup.select_one("a.page-btn.next-btn")
+        if next_btn and next_btn.has_attr("href"):
+            current_url = urljoin(current_url, next_btn["href"].strip())
+            state["next_url"] = current_url
             save_json(STATE_FILE, state)
-            print(f"[पेज {page_num}] मिले: {len(found)} | नए जुड़े: {page_new}")
-
-        except Exception as e:
-            print(f"[पेज {page_num}] एरर: {e}")
-
-        if page_num < end_page:
-            time.sleep(DELAY_BETWEEN_PAGES)
-
-    save_json(OUTPUT_FILE, existing_movies)
+            print(f"  [Saved] Added: {added_count} | Next: {current_url}")
+        else:
+            print("All pages completed!")
+            state["initial_scan_done"] = True
+            state["next_url"] = START_URL
+            save_json(STATE_FILE, state)
+            break
 
     elapsed = time.time() - start_time
     avg_per_page = elapsed / max(pages_done, 1)
-    est_640_min = (avg_per_page * TOTAL_PAGES_LIMIT) / 60
+    est_total_min = (avg_per_page * TOTAL_PAGES_ESTIMATE) / 60
 
-    print("\n===== रिपोर्ट =====")
-    print(f"पूरे किए गए पेज: {pages_done} (अब तक last_page = {state['last_page']})")
-    print(f"इस रन में नई मूवीज़: {added_count} | कुल सेव्ड मूवीज़: {len(existing_movies)}")
-    print(f"लगा समय: {elapsed:.2f} सेकंड (औसत {avg_per_page:.2f} सेकंड/पेज)")
-    print(f"640 पेज का अनुमानित समय: ~{est_640_min:.1f} मिनट")
+    print("\n===== TIMING REPORT =====")
+    print(f"Pages done this run: {pages_done}")
+    print(f"New movies added: {total_added}")
+    print(f"Total items in {OUTPUT_FILE}: {len(data)}")
+    print(f"Time taken: {elapsed:.1f} seconds ({elapsed/60:.2f} min)")
+    print(f"Average per page: {avg_per_page:.1f} seconds")
+    print(f"Estimated time for {TOTAL_PAGES_ESTIMATE} pages: ~{est_total_min:.1f} min")
+    print(f"✅ Done!")
 
 
 if __name__ == "__main__":
