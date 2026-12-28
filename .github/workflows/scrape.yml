@@ -1,0 +1,36 @@
+name: Scrape MoviesDrive Batch
+
+on:
+  workflow_dispatch:       # पहले मैनुअली चलाकर टाइमिंग टेस्ट करने के लिए
+  # schedule:              # टेस्ट के बाद इन दोनों लाइनों से # हटा देना
+  #   - cron: "*/15 * * * *" # हर 15 मिनट में ऑटोमैटिक 5-10 पेज चलेगा
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run scraper
+        run: python moviesdrive_scraper.py
+
+      - name: Commit & push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add movies_play.json scraper_state.json
+          git diff --cached --quiet || git commit -m "Update movies_play.json batch"
+          git push
