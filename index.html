@@ -1,1966 +1,652 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="monetag" content="a32ec4967064d8dc2631c87dc92fdd1a">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NDTFlow - Earn & Task Hub</title>
-  
-  <style>
-    /* ==========================================================
-       1. GLOBAL & MOBILE VIEWPORT FIXES
-       ========================================================== */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #030712;
-      color: #f8fafc;
-      overscroll-behavior: none;
-    }
-
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      height: 100%;
-      height: 100dvh;
-      background: #070d18;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-    }
-
-    /* ==========================================================
-       2. AUTH (LOGIN / SIGN-UP) EXACT UI DESIGN
-       ========================================================== */
-    .auth-overlay-screen {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 50% 15%, #0d2538 0%, #040810 75%);
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 24px 20px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .auth-overlay-screen::-webkit-scrollbar { display: none; }
-
-    .auth-top-header {
-      text-align: center;
-      margin-top: 10px;
-    }
-
-    .auth-welcome-txt {
-      font-size: 0.82rem;
-      color: #94a3b8;
-      margin-bottom: 2px;
-      font-weight: 500;
-    }
-
-    .auth-logo-card {
-      width: 76px;
-      height: 76px;
-      background: linear-gradient(135deg, #00f2fe, #00d27a);
-      border-radius: 20px;
-      margin: 14px auto 10px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 30px rgba(0, 242, 254, 0.4);
-    }
-
-    .auth-logo-card svg {
-      width: 42px;
-      height: 42px;
-      fill: #030d17;
-    }
-
-    .auth-brand-name {
-      font-size: 1.8rem;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      color: #fff;
-      margin-bottom: 2px;
-    }
-    .auth-brand-name span { color: #00d27a; }
-
-    .auth-tagline {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-
-    .auth-sub-links {
-      font-size: 0.72rem;
-      color: #64748b;
-      font-weight: 600;
-    }
-
-    .auth-card-box {
-      background: rgba(8, 16, 29, 0.85);
-      border: 1px solid rgba(0, 242, 254, 0.2);
-      border-radius: 24px;
-      padding: 18px 16px;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.7);
-      backdrop-filter: blur(10px);
-      margin: 10px 0;
-    }
-
-    .auth-tabs-row {
-      display: flex;
-      background: #030712;
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .auth-tab-btn {
-      flex: 1;
-      padding: 11px 0;
-      background: none;
-      border: none;
-      color: #64748b;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 11px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .auth-tab-btn.active {
-      background: linear-gradient(135deg, #00f2fe, #00d27a);
-      color: #030d17;
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
-    }
-
-    .auth-input-group {
-      position: relative;
-      background: rgba(3, 7, 18, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 10px 14px 10px 42px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .auth-input-group:focus-within {
-      border-color: #00f2fe;
-      box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
-    }
-
-    .auth-input-group svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
-      stroke: #64748b;
-    }
-
-    .auth-input-group label {
-      font-size: 0.62rem;
-      color: #64748b;
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
-    }
-
-    .auth-input-group input {
-      width: 100%;
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .eye-toggle-btn {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-    }
-    .eye-toggle-btn svg { position: static; transform: none; }
-
-    .auth-submit-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #00f2fe, #00d27a);
-      color: #030d17;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 0 20px rgba(0, 242, 254, 0.35);
-      margin-top: 14px;
-    }
-    .auth-submit-btn:active { transform: scale(0.97); }
-
-    .auth-footer-link {
-      text-align: center;
-      margin-top: 12px;
-      font-size: 0.75rem;
-      color: #64748b;
-    }
-    .auth-footer-link span { color: #00f2fe; font-weight: 700; cursor: pointer; text-decoration: underline; }
-
-    .auth-trust-row {
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0;
-      border-top: 1px solid rgba(255,255,255,0.05);
-      margin-top: 10px;
-    }
-
-    .trust-badge-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: #94a3b8;
-      font-size: 0.62rem;
-      font-weight: 600;
-    }
-    .trust-badge-item svg { width: 16px; height: 16px; stroke: #00d27a; }
-
-    .auth-bottom-banner {
-      text-align: center;
-      font-size: 0.68rem;
-      color: #64748b;
-    }
-    .auth-bottom-banner span { color: #00f2fe; font-weight: 700; }
-
-    /* ==========================================================
-       3. TOP ACTION BAR
-       ========================================================== */
-    .top-action-bar {
-      padding: max(12px, env(safe-area-inset-top)) 16px 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #070d18;
-      z-index: 20;
-      flex-shrink: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    }
-
-    .btn-profile-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.1);
-      border: 2px solid #10b981;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: #10b981;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-profile-circle svg {
-      width: 22px;
-      height: 22px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    .wallet-glow-badge {
-      background: rgba(16, 185, 129, 0.15);
-      border: 1.5px solid #10b981;
-      border-radius: 30px;
-      padding: 6px 14px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #10b981;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-    }
-
-    .wallet-glow-badge svg {
-      width: 16px;
-      height: 16px;
-      fill: #10b981;
-    }
-
-    .view-sub-text {
-      padding: 10px 16px;
-      font-size: 0.85rem;
-      color: #94a3b8;
-      font-weight: 500;
-    }
-
-    /* ==========================================================
-       4. MAIN SCROLL CONTAINER
-       ========================================================== */
-    .screen-container {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding: 0 16px calc(74px + env(safe-area-inset-bottom)) 16px;
-      scrollbar-width: none;
-    }
-    .screen-container::-webkit-scrollbar { display: none; }
-
-    .screen-view {
-      display: none;
-      animation: fadeIn 0.18s ease-out;
-    }
-    .screen-view.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==========================================================
-       5. TASKS UI (HOME)
-       ========================================================== */
-    .filter-scroll-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .filter-scroll-row::-webkit-scrollbar { display: none; }
-
-    .cat-btn {
-      padding: 8px 16px;
-      background: #0f1c2e;
-      border: 1px solid rgba(56, 189, 248, 0.15);
-      border-radius: 12px;
-      color: #cbd5e1;
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .cat-btn.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-    }
-
-    .task-box-card {
-      background: #0d1a2d;
-      border: 1px solid rgba(56, 189, 248, 0.12);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    }
-
-    .task-card-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .task-badge-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .badge-red { background: #ff0000; box-shadow: 0 0 14px rgba(255, 0, 0, 0.35); }
-    .badge-cyan { background: #0088cc; box-shadow: 0 0 14px rgba(0, 136, 204, 0.35); }
-    .badge-pink {
-      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-      box-shadow: 0 0 14px rgba(220, 39, 67, 0.35);
-    }
-
-    .task-badge-icon svg { width: 22px; height: 22px; fill: #fff; }
-    .task-info-content h3 { font-size: 0.9rem; font-weight: 700; color: #f8fafc; margin-bottom: 3px; }
-    .task-info-content p { font-size: 0.68rem; color: #94a3b8; margin-bottom: 4px; max-width: 170px; line-height: 1.25; }
-    .task-timer { font-size: 0.65rem; color: #64748b; }
-
-    .task-card-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-
-    .task-reward-value { font-size: 0.9rem; font-weight: 800; color: #00f2fe; }
-
-    .btn-action-cyan {
-      background: linear-gradient(135deg, #00f2fe, #4facfe);
-      border: none;
-      color: #061928;
-      font-weight: 700;
-      font-size: 0.76rem;
-      padding: 8px 16px;
-      border-radius: 20px;
-      cursor: pointer;
-      min-width: 76px;
-      text-align: center;
-      box-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
-    }
-    .btn-action-cyan:active { transform: scale(0.94); }
-
-    /* ==========================================================
-       6. REFER SCREEN UI
-       ========================================================== */
-    .refer-card {
-      background: linear-gradient(135deg, #0f274a 0%, #0c1931 100%);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 20px;
-      padding: 22px 16px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .refer-icon-circle {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: rgba(0, 242, 254, 0.1); border: 2px solid #00f2fe;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 10px auto; color: #00f2fe;
-    }
-
-    .refer-title { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .refer-desc { font-size: 0.75rem; color: #94a3b8; margin-bottom: 16px; }
-
-    .code-display-box {
-      background: rgba(0, 0, 0, 0.4); border: 1.5px dashed #00f2fe;
-      border-radius: 12px; padding: 12px; display: flex;
-      align-items: center; justify-content: space-between; margin-bottom: 14px;
-    }
-
-    .refer-code-text { font-size: 1.2rem; font-weight: 800; letter-spacing: 2px; color: #00f2fe; }
-    .btn-copy-code {
-      background: #00f2fe; border: none; color: #061928;
-      font-weight: 700; font-size: 0.78rem; padding: 8px 14px;
-      border-radius: 8px; cursor: pointer;
-    }
-
-    .referral-member-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    .referral-member-item:last-child { border-bottom: none; }
-
-    .member-meta-left { display: flex; align-items: center; gap: 10px; }
-    .member-avatar-mini {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(0, 210, 122, 0.15); color: #00d27a;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.75rem;
-    }
-    .member-email-txt { font-size: 0.8rem; font-weight: 600; color: #fff; }
-    .member-time-txt { font-size: 0.65rem; color: #64748b; }
-    .member-bonus-tag {
-      font-size: 0.75rem; font-weight: 800; color: #00d27a;
-      background: rgba(0, 210, 122, 0.1); padding: 3px 8px; border-radius: 6px;
-    }
-
-    /* ==========================================================
-       7. WALLET SCREEN UI
-       ========================================================== */
-    .wallet-hero-card {
-      background: linear-gradient(145deg, #071f18, #0b1523);
-      border: 1px solid rgba(0, 210, 122, 0.35);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-
-    .hero-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .hero-main-balance {
-      font-size: 2.1rem;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 4px;
-      letter-spacing: -0.5px;
-    }
-
-    .hero-avail { font-size: 0.75rem; color: #00d27a; font-weight: 600; margin-bottom: 16px; }
-
-    .hero-substats {
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 14px;
-    }
-
-    .substat-cell span:first-child { display: block; font-size: 0.65rem; color: #94a3b8; margin-bottom: 2px; }
-    .substat-cell span:last-child { font-size: 0.82rem; font-weight: 700; }
-
-    .action-grid-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .action-card-btn {
-      background: #09131f;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 12px 6px;
-      text-align: center;
-      cursor: pointer;
-      color: #fff;
-    }
-    .action-card-btn svg { width: 20px; height: 20px; margin-bottom: 4px; }
-    .action-card-btn h5 { font-size: 0.72rem; font-weight: 700; margin-bottom: 2px; }
-    .action-card-btn p { font-size: 0.6rem; color: #64748b; }
-
-    .content-box-card {
-      background: #09131f;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .box-header-flex {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .box-header-flex h4 { font-size: 0.92rem; font-weight: 700; }
-    .green-link { font-size: 0.75rem; color: #00d27a; font-weight: 700; cursor: pointer; }
-
-    .bank-brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .bank-circle-icon {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(2, 132, 199, 0.15); display: flex;
-      align-items: center; justify-content: center; color: #38bdf8;
-    }
-
-    .bank-meta-details {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      padding-bottom: 12px; margin-bottom: 12px;
-    }
-
-    .meta-data-group span:first-child { display: block; font-size: 0.62rem; color: #64748b; margin-bottom: 2px; }
-    .meta-data-group span:last-child { font-size: 0.75rem; font-weight: 700; }
-    .upi-details-flex { display: flex; justify-content: space-between; align-items: center; }
-
-    .recent-tx-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    }
-    .recent-tx-row:last-child { border-bottom: none; }
-    .tx-left-info { display: flex; align-items: center; gap: 10px; }
-    .tx-clock-badge {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: rgba(245, 158, 11, 0.15); color: #f59e0b;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .tx-right-info { text-align: right; }
-    .tx-amount { color: #ef4444; font-size: 0.85rem; font-weight: 800; }
-    .tx-status-pill {
-      font-size: 0.62rem; color: #a855f7;
-      background: rgba(168, 85, 247, 0.12); padding: 2px 6px;
-      border-radius: 6px; font-weight: 600;
-    }
-    .tx-status-pill.approved { color: #00d27a; background: rgba(0, 210, 122, 0.15); }
-    .tx-status-pill.rejected { color: #ef4444; background: rgba(239, 68, 68, 0.15); }
-
-    /* ==========================================================
-       8. FORMS & SETTINGS
-       ========================================================== */
-    .screen-back-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .btn-back-arrow {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
-      width: 36px; height: 36px; border-radius: 10px; display: flex;
-      align-items: center; justify-content: center; color: #fff; cursor: pointer;
-    }
-    .screen-back-title { font-size: 1.1rem; font-weight: 700; color: #38bdf8; }
-
-    .input-row { margin-bottom: 14px; }
-    .input-row label {
-      display: flex; justify-content: space-between;
-      font-size: 0.76rem; color: #94a3b8; margin-bottom: 5px;
-    }
-    .input-row input {
-      width: 100%; padding: 12px 14px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.35); color: #fff;
-      font-size: 0.9rem; outline: none;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .input-row input:focus { border-color: #00d27a; }
-
-    .btn-submit-main {
-      width: 100%; padding: 13px; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #00f2fe, #00d27a);
-      color: #061928; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-top: 10px;
-    }
-    .btn-submit-main:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-whatsapp-action {
-      width: 100%; padding: 13px; border-radius: 10px; border: none;
-      background: #25D366; color: #04140b; font-size: 0.92rem; font-weight: 800;
-      cursor: pointer; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-
-    .settings-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; background: #0d1a2d;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px; margin-bottom: 12px; cursor: pointer; color: #fff;
-    }
-    .setting-left { display: flex; align-items: center; gap: 12px; }
-    .setting-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-    .setting-info h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
-    .setting-info p { font-size: 0.68rem; color: #94a3b8; }
-
-    .btn-logout-full {
-      width: 100%; padding: 14px; border-radius: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12); color: #fca5a5;
-      font-size: 0.92rem; font-weight: 700; cursor: pointer;
-      margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-
-    /* ==========================================================
-       9. MODALS & POPUPS
-       ========================================================== */
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
-      z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-box {
-      width: 100%; max-width: 380px; background: #0d1a2d;
-      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 20px;
-      padding: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
-      max-height: 85vh; overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .modal-header h3 { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
-    .modal-close-btn { background: none; border: none; color: #94a3b8; font-size: 1.3rem; cursor: pointer; padding: 4px; }
-
-    /* ==========================================================
-       10. FIXED BOTTOM NAVIGATION BAR
-       ========================================================== */
-    .fixed-bottom-bar {
-      position: absolute; bottom: 0; left: 0; width: 100%;
-      height: calc(64px + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      background: #060b13; border-top: 1px solid rgba(255, 255, 255, 0.05);
-      display: flex; align-items: center; justify-content: space-around; z-index: 50; flex-shrink: 0;
-    }
-    .nav-tab-btn {
-      flex: 1; height: 100%; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
-      background: none; border: none; color: #475569; cursor: pointer; position: relative;
-    }
-    .nav-top-line {
-      position: absolute; top: 0; width: 28px; height: 3px;
-      background: transparent; border-radius: 0 0 4px 4px; transition: all 0.2s ease;
-    }
-    .nav-tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .nav-tab-btn span { font-size: 0.65rem; font-weight: 600; }
-    .nav-tab-btn.active { color: #00d27a; }
-    .nav-tab-btn.active .nav-top-line { background: #00d27a; box-shadow: 0 0 10px #00d27a; }
-
-    /* Toast */
-    .toast-pill {
-      position: fixed; top: max(75px, calc(env(safe-area-inset-top) + 60px)); left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #0d1a2d; border: 1px solid #00f2fe; color: #fff;
-      padding: 8px 18px; border-radius: 20px; font-size: 0.78rem;
-      font-weight: 600; z-index: 250; opacity: 0; pointer-events: none; transition: all 0.2s ease;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-      white-space: nowrap;
-    }
-    .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    <title>Sk CineBuzz Player</title>
+    <link rel="icon" type="image/png" href="https://sunnisk807325-ship-it.github.io/skcinebuzz/favicon.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0b0b;
+            color: #ffffff;
+            padding-bottom: 75px;
+            overflow-x: hidden;
+        }
+
+        #appMainContent {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* HEADER: नाम बिल्कुल बीच में और दाएँ कोने में नोटिफिकेशन बटन */
+        .header-bar {
+            display: grid;
+            grid-template-columns: 44px 1fr 44px;
+            align-items: center;
+            padding: 12px 14px;
+            background-color: #0b0b0b;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #1c1c1c;
+        }
+
+        .brand-logo-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .brand-logo-center svg {
+            width: 24px;
+            height: 24px;
+            fill: #E50914;
+            flex-shrink: 0;
+        }
+
+        .brand-logo-center h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        .notif-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #161616;
+            border: 1px solid #262626;
+            color: #ffffff;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 7px;
+            right: 8px;
+            width: 7px;
+            height: 7px;
+            background-color: #E50914;
+            border-radius: 50%;
+        }
+
+        /* SEARCH BAR */
+        .search-container { padding: 12px 16px 10px 16px; }
+        .search-wrapper { position: relative; display: flex; align-items: center; }
+        .search-wrapper .search-icon { position: absolute; left: 14px; color: #888; pointer-events: none; }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            font-size: 13px;
+            border: 1.5px solid #222;
+            border-radius: 25px;
+            background-color: #161616;
+            color: #eeeeee;
+            outline: none;
+        }
+        .search-input:focus { border-color: #E50914; }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px 10px 16px;
+        }
+        .section-title { font-size: 15px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+
+        /* MOVIE GRID */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            padding: 0 16px;
+            margin-bottom: 18px;
+        }
+
+        .movie-card {
+            display: flex;
+            flex-direction: column;
+            background-color: #121212;
+            border: 1px solid #1c1c1c;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        .poster-box {
+            position: relative;
+            width: 100%;
+            height: 215px;
+            background: #1c1c1c;
+            overflow: hidden;
+        }
+        .poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* कोने में बड़ा, मोटा और हार्ड White Play बटन */
+        @keyframes hardPlayBlink {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), 0 0 0 0 rgba(255, 255, 255, 0.65);
+            }
+            50% {
+                transform: scale(1.06);
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.9), 0 0 12px 3px rgba(255, 255, 255, 0.45);
+            }
+        }
+
+        .play-overlay-icon {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: #ffffff;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid #121212;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+            animation: hardPlayBlink 1.6s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .play-overlay-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #0b0b0b;
+            stroke: #0b0b0b;
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+            margin-left: 2px;
+        }
+
+        .card-info-box {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px;
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .card-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+        .badge-hd {
+            background-color: #022c22;
+            color: #34d399;
+            border: 1px solid #059669;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .card-year { color: #888; }
+
+        /* BOTTOM NAV: Home + Telegram */
+        .bottom-nav-bar {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%; height: 62px;
+            background: #0f0f0f;
+            border-top: 1px solid #202020;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 9999;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 11px;
+            font-weight: 600;
+            gap: 3px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            width: 45%;
+            height: 100%;
+            text-decoration: none;
+        }
+        .bottom-nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+        .bottom-nav-item.active { color: #E50914; }
+        .bottom-nav-item.tg-item { color: #29a9eb; }
+
+        /* FULL CLEAN BLACK PLAYER SCREEN */
+        .player-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200000;
+            overflow: hidden;
+        }
+
+        /* FLOATING TOP BAR */
+        .modal-top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            z-index: 200010;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+        }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .fs-toggle-btn {
+            background: #E50914;
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* CENTERED 16:9 VIDEO PLAYER */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 100vw;
+            aspect-ratio: 16 / 9;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .video-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* INVISIBLE WALL - MoviesDrive लोगो पर क्लिक ब्लॉक करेगा */
+        .invisible-click-blocker {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 175px;
+            height: 62px;
+            background: transparent;
+            z-index: 99999;
+            pointer-events: auto;
+            cursor: default;
+        }
+
+        /* FULLSCREEN MODE: ऊपर के सारे बटन पूरी तरह हाइड हो जाएँगे */
+        .player-modal.is-fullscreen .modal-top-nav {
+            display: none !important;
+        }
+        .player-modal.is-fullscreen .video-wrapper {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            aspect-ratio: 16 / 9 !important;
+            z-index: 999999 !important;
+        }
+
+        @media screen and (orientation: portrait) {
+            .player-modal.is-fullscreen .video-wrapper {
+                width: 100vh !important;
+                height: 100vw !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) rotate(90deg) !important;
+            }
+        }
+
+        /* APK ONLY LOCK OVERLAY */
+        .app-only-lock {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0b0b0b;
+            z-index: 99999999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .app-only-lock h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #E50914;
+        }
+        .app-only-lock p {
+            font-size: 14px;
+            color: #ccc;
+            max-width: 320px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .app-only-lock a {
+            background: #29a9eb;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .body-locked { overflow: hidden !important; height: 100vh !important; }
+    </style>
 </head>
-<body>
+<body id="main-body">
 
-  <div class="app-shell">
-
-    <!-- ==========================================================
-         [AUTH SCREEN] LOGIN & SIGN UP
-         ========================================================== -->
-    <div class="auth-overlay-screen" id="screenAuth">
-      <div class="auth-top-header">
-        <div class="auth-welcome-txt" id="authWelcomeText">Create Account 🚀</div>
-        <div class="auth-logo-card">
-          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-        </div>
-        <h1 class="auth-brand-name">NDT<span>Flow</span></h1>
-        <div class="auth-tagline">Your Data, Your Income</div>
-        <div class="auth-sub-links">Tasks &nbsp;|&nbsp; Rewards &nbsp;|&nbsp; Withdraw</div>
-      </div>
-
-      <div class="auth-card-box">
-        <div class="auth-tabs-row">
-          <button type="button" class="auth-tab-btn" id="tabAuthLogin" onclick="switchAuthTab('login')">Login</button>
-          <button type="button" class="auth-tab-btn active" id="tabAuthSignup" onclick="switchAuthTab('signup')">Sign Up</button>
-        </div>
-
-        <!-- 1. LOGIN FORM -->
-        <form id="formLogin" style="display: none;">
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <label>Email Address</label>
-            <input type="email" id="authLoginEmail" placeholder="Enter your email" required />
-          </div>
-
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <label>Password</label>
-            <input type="password" id="authLoginPass" placeholder="Enter your password" required />
-            <button type="button" class="eye-toggle-btn" onclick="togglePassVisibility('authLoginPass', this)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-
-          <div style="text-align: right; margin-top: -6px; margin-bottom: 8px;">
-            <span style="font-size: 0.72rem; color: #38bdf8; cursor: pointer; text-decoration: underline;" onclick="handleForgotPassword()">Forgot Password?</span>
-          </div>
-
-          <button type="submit" class="auth-submit-btn" id="btnLoginSubmit">Login to Account ➔</button>
-
-          <div class="auth-footer-link">
-            New to NDTFlow? <span onclick="switchAuthTab('signup')">Sign Up</span>
-          </div>
-        </form>
-
-        <!-- 2. SIGN UP FORM -->
-        <form id="formSignup">
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <label>Email Address</label>
-            <input type="email" id="authSignEmail" placeholder="Enter original Gmail" required />
-          </div>
-
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <label>Password</label>
-            <input type="password" id="authSignPass" placeholder="Create a password" required />
-            <button type="button" class="eye-toggle-btn" onclick="togglePassVisibility('authSignPass', this)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <label>Confirm Password</label>
-            <input type="password" id="authSignConfirmPass" placeholder="Confirm your password" required />
-            <button type="button" class="eye-toggle-btn" onclick="togglePassVisibility('authSignConfirmPass', this)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-
-          <div class="auth-input-group">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4-4-4 4M12 16V8"/></svg>
-            <label>Friend's Referral Code (Optional - ₹5 Extra)</label>
-            <input type="text" id="authSignReferralCode" placeholder="Enter friend's code" />
-          </div>
-
-          <div style="background: rgba(239, 68, 68, 0.1); border: 1px dashed rgba(239, 68, 68, 0.35); border-radius: 8px; padding: 7px; margin-top: 4px; font-size: 0.65rem; color: #fca5a5; line-height: 1.25;">
-            ⚠️ <b>Strict Warning:</b> Fake/Temp Gmail banane par account permanently ban hoga aur refer karne wale ka balance bhi deduct kar liya jayega. Ek device/number se sirf ek hi account allow hai.
-          </div>
-
-          <button type="submit" class="auth-submit-btn" id="btnSignupSubmit">Create New Account (Get ₹5) ➔</button>
-
-          <div class="auth-footer-link">
-            Already have an account? <span onclick="switchAuthTab('login')">Login</span>
-          </div>
-        </form>
-      </div>
-
-      <div>
-        <div class="auth-trust-row">
-          <div class="trust-badge-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Safe & Secure
-          </div>
-          <div class="trust-badge-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Fast & Easy
-          </div>
-          <div class="trust-badge-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Trusted by Users
-          </div>
-        </div>
-        <div class="auth-bottom-banner">Same Internet &nbsp;&bull;&nbsp; <span>More Possibilities</span></div>
-      </div>
+    <!-- Chrome / Browser Block Screen -->
+    <div class="app-only-lock" id="appOnlyLock">
+        <h2>⚠️ App Required</h2>
+        <p>यह वीडियो सिर्फ़ <b>Sk CineBuzz Player</b> Android APK ऐप में ही चलता है। कृपया इसे Chrome के बजाय हमारे ऑफ़िशियल ऐप में खोलें।</p>
+        <a href="https://t.me/skcinebuzz" target="_blank" rel="noopener noreferrer">Telegram से APK डाउनलोड करें</a>
     </div>
-    
-    <!-- Top Action Bar -->
-    <header class="top-action-bar">
-      <button class="btn-profile-circle" id="btnTopAvatar" aria-label="Profile">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </button>
 
-      <button class="wallet-glow-badge" id="btnTopWallet">
-        <svg viewBox="0 0 24 24"><path d="M21 7H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-1 9h-4c-.55 0-1-.45-1-1s.45-1 1-1h4v2zm1-8.5V6c0-1.1-.9-2-2-2H5c-.55 0-1 .45-1 1s.45 1 1 1h15c.55 0 1 .45 1 1v.5z"/></svg>
-        <span id="txtTopWalletBadge">₹0.00</span>
-      </button>
-    </header>
+    <main id="appMainContent">
+        <!-- HEADER -->
+        <header class="header-bar">
+            <div></div>
+            <div class="brand-logo-center">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="3" fill="#0b0b0b"/>
+                    <circle cx="12" cy="5" r="2" fill="#0b0b0b"/>
+                    <circle cx="12" cy="19" r="2" fill="#0b0b0b"/>
+                    <circle cx="5" cy="12" r="2" fill="#0b0b0b"/>
+                    <circle cx="19" cy="12" r="2" fill="#0b0b0b"/>
+                </svg>
+                <h1>Sk CineBuzz Player</h1>
+            </div>
+            <a href="https://t.me/allchannel97" target="_blank" rel="noopener noreferrer" class="notif-btn" aria-label="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                </svg>
+                <span class="notif-dot"></span>
+            </a>
+        </header>
 
-    <div class="view-sub-text" id="viewSubHeading">Complete tasks and earn bonus money</div>
+        <!-- SEARCH -->
+        <section class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+                <input type="text" id="searchBox" class="search-input" placeholder="Search Movies..." oninput="filterMovies()" autocomplete="off">
+            </div>
+        </section>
 
-    <!-- Main Content Container -->
-    <main class="screen-container">
-
-      <!-- 1. HOME SCREEN -->
-      <section id="viewHome" class="screen-view active">
-        <div class="filter-scroll-row">
-          <button class="cat-btn active" onclick="filterTasks(this, 'all')">All Tasks</button>
-          <button class="cat-btn" onclick="filterTasks(this, 'youtube')">YouTube</button>
-          <button class="cat-btn" onclick="filterTasks(this, 'telegram')">Telegram</button>
-          <button class="cat-btn" onclick="filterTasks(this, 'social')">Social Media</button>
+        <!-- SECTION TITLE -->
+        <div class="section-header">
+            <h2 class="section-title">🎬 All Movies</h2>
         </div>
 
-        <div id="taskListDynamic"></div>
-      </section>
-
-      <!-- 2. REFER SCREEN -->
-      <section id="viewRefer" class="screen-view">
-        <div class="refer-card">
-          <div class="refer-icon-circle">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          </div>
-          <h3 class="refer-title">Invite & Earn Bonus!</h3>
-          <p class="refer-desc">Apne dost ko code share karein. Fake IDs ka use karne par refer balance deduct kar liya jayega.</p>
-
-          <div class="code-display-box">
-            <div>
-              <span style="display: block; font-size: 0.65rem; color: #94a3b8; text-align: left;">YOUR UNIQUE REFERRAL CODE</span>
-              <span class="refer-code-text" id="displayUniqueReferCode">GENERATING...</span>
-            </div>
-            <button class="btn-copy-code" onclick="copyReferCode()">Copy Code</button>
-          </div>
-
-          <button class="btn-action-cyan" style="width: 100%; padding: 12px; font-size: 0.9rem;" onclick="shareReferralLink()">Share Referral Link 🚀</button>
-        </div>
-
-        <div class="content-box-card">
-          <div class="box-header-flex">
-            <h4>Invited Friends (Database Sync)</h4>
-            <span class="green-link" id="txtTotalReferralsCount">0 Joined</span>
-          </div>
-          <div id="referredFriendsList">
-            <p style="text-align: center; font-size: 0.75rem; color: #64748b; padding: 10px;">Checking referrals database...</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. WALLET SCREEN -->
-      <section id="viewWallet" class="screen-view">
-        <div class="wallet-hero-card">
-          <div class="hero-label">Available Wallet Balance</div>
-          <div class="hero-main-balance" id="txtWalletHeroBal">₹0.00</div>
-          <div class="hero-avail">Real-Time Verified Earnings</div>
-
-          <div class="hero-substats">
-            <div class="substat-cell">
-              <span>📈 Total Earnings</span>
-              <span style="color: #00d27a;" id="txtTotalEarned">₹0.00</span>
-            </div>
-            <div class="substat-cell">
-              <span>⏱ Pending Tasks</span>
-              <span style="color: #eab308;" id="txtPendingTasksCount">Manual Review</span>
-            </div>
-            <div class="substat-cell">
-              <span>↩ Total Withdrawn</span>
-              <span style="color: #38bdf8;" id="txtTotalWithdrawn">₹0.00</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="action-grid-row">
-          <button class="action-card-btn" onclick="openWithdrawModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#00d27a" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            <h5>Withdraw</h5>
-            <p>Request Payout</p>
-          </button>
-
-          <button class="action-card-btn" onclick="switchScreen('BankForm')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
-            <h5>Add Account</h5>
-            <p>Bank / UPI</p>
-          </button>
-
-          <button class="action-card-btn" onclick="showToast('Showing verified withdrawal logs')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <h5>History</h5>
-            <p>Payout Log</p>
-          </button>
-        </div>
-
-        <div class="content-box-card">
-          <div class="box-header-flex">
-            <h4>Bank & Account Details</h4>
-            <span class="green-link" onclick="switchScreen('BankForm')">Edit ✎</span>
-          </div>
-          <p style="font-size: 0.68rem; color: #64748b; margin-bottom: 12px;">Apna bank ya UPI fill karein withdrawals lene ke liye</p>
-
-          <div id="bankDisplayBlock">
-            <div class="bank-brand-row">
-              <div class="bank-circle-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
-              </div>
-              <div>
-                <span style="font-size: 0.65rem; color: #64748b; display: block;">Bank Name</span>
-                <span style="font-size: 0.88rem; font-weight: 700;" id="txtDisplayBankName">Not Added Yet</span>
-              </div>
-            </div>
-
-            <div class="bank-meta-details">
-              <div class="meta-data-group">
-                <span>A/C Number</span>
-                <span id="txtDisplayAccNum">•••• •••• ----</span>
-              </div>
-              <div class="meta-data-group">
-                <span>IFSC Code</span>
-                <span id="txtDisplayIfsc">----</span>
-              </div>
-              <div class="meta-data-group">
-                <span>Holder</span>
-                <span id="txtDisplayHolder">----</span>
-              </div>
-            </div>
-
-            <div class="upi-details-flex">
-              <div>
-                <span style="font-size: 0.62rem; color: #64748b; display: block;">UPI ID</span>
-                <span style="font-size: 0.78rem; font-weight: 700;" id="txtDisplayUpiId">Not Set</span>
-              </div>
-              <div style="text-align: right;">
-                <span style="font-size: 0.62rem; color: #64748b; display: block;">Status</span>
-                <span style="font-size: 0.78rem; font-weight: 700; color: #00d27a;" id="txtDisplayStatus">Active 🟢</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="content-box-card">
-          <div class="box-header-flex">
-            <h4>Payment History (Firestore Verified)</h4>
-            <span class="green-link" onclick="loadWithdrawalHistoryFromFirestore()">Refresh</span>
-          </div>
-
-          <div id="historyListContainer">
-            <p id="txtNoHistoryNotice" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 14px;">Loading withdrawal history...</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. BANK FORM SCREEN -->
-      <section id="viewBankForm" class="screen-view">
-        <div class="screen-back-bar">
-          <button class="btn-back-arrow" onclick="switchScreen('Wallet')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          </button>
-          <div class="screen-back-title">Bank & UPI Details</div>
-        </div>
-
-        <div class="content-box-card">
-          <form id="dedicatedBankForm">
-            <div class="input-row">
-              <label>Bank Name</label>
-              <input type="text" id="inBankName" placeholder="e.g. State Bank of India" required />
-            </div>
-            <div class="input-row">
-              <label>Account Number</label>
-              <input type="text" id="inAccNum" placeholder="e.g. 1234567890" required />
-            </div>
-            <div class="input-row">
-              <label>IFSC Code</label>
-              <input type="text" id="inIfsc" placeholder="e.g. SBIN0001234" required />
-            </div>
-            <div class="input-row">
-              <label>Account Holder Name</label>
-              <input type="text" id="inHolder" placeholder="e.g. Sunil Kumar" required />
-            </div>
-            <div class="input-row">
-              <label>UPI ID (GooglePay / PhonePe / Paytm)</label>
-              <input type="text" id="inUpi" placeholder="e.g. user@okhdfcbank" required />
-            </div>
-            <button type="submit" class="btn-submit-main" id="btnSaveBankDetails">Save & Submit Bank Details</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- 5. SETTINGS SCREEN -->
-      <section id="viewSettings" class="screen-view">
-        <div class="settings-item" onclick="openPersonalInfoModal()">
-          <div class="setting-left">
-            <div class="setting-icon" style="background: rgba(2, 132, 199, 0.15); color: #38bdf8;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
-            <div class="setting-info">
-              <h4>Personal Information</h4>
-              <p>Name, User ID, Both Referral Codes & Email</p>
-            </div>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-
-        <div class="settings-item" onclick="showToast('NDTFlow v4.5 Security Edition')">
-          <div class="setting-left">
-            <div class="setting-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </div>
-            <div class="setting-info">
-              <h4>About & Anti-Fraud Security</h4>
-              <p>1 Device - 1 Number Policy Active</p>
-            </div>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-
-        <button class="btn-logout-full" onclick="executeLogout()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>Log Out Account</span>
-        </button>
-      </section>
-
+        <!-- MOVIE GRID -->
+        <div class="movie-grid" id="moviesContainer"></div>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed-bottom-bar">
-      <button class="nav-tab-btn active" id="navHome" onclick="switchScreen('Home')">
-        <div class="nav-top-line"></div>
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Home</span>
-      </button>
-
-      <button class="nav-tab-btn" id="navRefer" onclick="switchScreen('Refer')">
-        <div class="nav-top-line"></div>
-        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        <span>Refer</span>
-      </button>
-
-      <button class="nav-tab-btn" id="navWallet" onclick="switchScreen('Wallet')">
-        <div class="nav-top-line"></div>
-        <svg viewBox="0 0 24 24"><path d="M21 7H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-1 9h-4c-.55 0-1-.45-1-1s.45-1 1-1h4v2zm1-8.5V6c0-1.1-.9-2-2-2H5c-.55 0-1 .45-1 1s.45 1 1 1h15c.55 0 1 .45 1 1v.5z"/></svg>
-        <span>Wallet</span>
-      </button>
-
-      <button class="nav-tab-btn" id="navSettings" onclick="switchScreen('Settings')">
-        <div class="nav-top-line"></div>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
-      </button>
+    <!-- BOTTOM NAV: Home + Telegram -->
+    <nav class="bottom-nav-bar">
+        <button class="bottom-nav-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Home</span>
+        </button>
+        <a href="https://t.me/skcinebuzz" target="_blank" rel="noopener noreferrer" class="bottom-nav-item tg-item">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
+            </svg>
+            <span>Telegram</span>
+        </a>
     </nav>
 
-    <!-- Modals -->
-    <div class="modal-overlay" id="modalTaskVerify">
-      <div class="modal-box">
-        <div class="modal-header">
-          <h3>Verification Pending</h3>
-          <button class="modal-close-btn" onclick="closeModal('modalTaskVerify')">✕</button>
+    <!-- CLEAN FULL-BLACK VIDEO PLAYER SCREEN -->
+    <div class="player-modal" id="playerModal">
+        <div class="modal-top-nav">
+            <button class="back-btn" onclick="closePlayer()">← Back</button>
+            <button class="fs-toggle-btn" onclick="toggleFullScreen(true)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+                Full Screen
+            </button>
         </div>
-        <div style="text-align: center; padding: 10px 0;">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">📸</div>
-          <h4 id="txtTaskVerifyTitle" style="color: #fff; margin-bottom: 6px;">Task Action Complete</h4>
-          <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.4; margin-bottom: 12px;">
-            Reward paane ke liye task screenshot aur apni registered Gmail ko WhatsApp par bhejein.
-          </p>
-          <div style="background: rgba(239,68,68,0.1); border: 1px dashed rgba(239,68,68,0.35); border-radius: 8px; padding: 8px; margin-bottom: 12px; font-size: 0.68rem; color: #fca5a5; line-height: 1.3;">
-            ⚠️ <b>Verification Rule:</b> Ek hi WhatsApp number ya device se multiple accounts ke screenshot bhejne par account permanently ban hoga aur balance add nahi kiya jayega.
-          </div>
-          <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 8px; margin-bottom: 14px; font-size: 0.75rem; color: #38bdf8;">
-            Admin WhatsApp: <b>9835037619</b>
-          </div>
-          <button type="button" class="btn-whatsapp-action" onclick="sendTaskProofToWhatsApp()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.055-.992-.061-.599-.196-1.579-.691-2.481-1.503-.941-.849-1.528-1.859-1.745-2.203-.217-.344-.014-.531.13-.675.13-.13.289-.333.433-.506.144-.173.192-.289.289-.477.096-.188.048-.361-.024-.506-.072-.144-.649-1.562-.89-2.141-.235-.563-.473-.487-.649-.496l-.553-.01c-.192 0-.505.072-.77.361-.264.289-1.01 0.987-1.01 2.406 0 1.419 1.033 2.789 1.178 2.983.144.192 2.031 3.102 4.922 4.35.688.298 1.226.475 1.644.608.691.22 1.32.189 1.818.115.556-.083 1.708-.698 1.948-1.371.24-.674.24-1.251.168-1.371-.072-.12-.264-.192-.408-.264z"/></svg>
-            Send Proof on WhatsApp
-          </button>
+
+        <div class="video-wrapper" id="videoWrapper">
+            <!-- Invisible Wall -->
+            <div class="invisible-click-blocker" onclick="event.stopPropagation(); event.preventDefault();"></div>
+            <iframe id="videoIframe" src="" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
         </div>
-      </div>
     </div>
 
-    <!-- Modal: Personal Information Form -->
-    <div class="modal-overlay" id="modalPersonal">
-      <div class="modal-box">
-        <div class="modal-header">
-          <h3>Personal Information</h3>
-          <button class="modal-close-btn" onclick="closeModal('modalPersonal')">✕</button>
-        </div>
-        <form id="formPersonalDetails">
-          <div class="input-row">
-            <label>Full Name</label>
-            <input type="text" id="inputFullName" placeholder="Sunil Kumar" required />
-          </div>
-          <div class="input-row">
-            <label>User ID</label>
-            <input type="text" id="inputUserId" placeholder="sunil_01" required />
-          </div>
+    <script>
+        /* अपनी JSON फ़ाइल का RAW लिंक यहाँ डालें */
+        const JSON_URL = "https://raw.githubusercontent.com/ndtflow-lang/ndtflow/refs/heads/main/movies_play.json";
 
-          <div class="input-row">
-            <label>My Referral Code <span style="color: #00f2fe; font-size: 0.68rem;">(Permanent Locked)</span></label>
-            <input type="text" id="inputMyOwnReferral" readonly style="opacity: 0.8; cursor: not-allowed; font-weight: 700; color: #00f2fe;" />
-          </div>
+        let allVideos = [];
 
-          <div class="input-row">
-            <label>Friend's Referral Code <span style="color: #94a3b8; font-size: 0.68rem;">(Optional)</span></label>
-            <input type="text" id="inputFriendReferral" placeholder="Dost ka referral code daalein" />
-          </div>
-
-          <div class="input-row">
-            <label>Gmail Address</label>
-            <input type="email" id="inputEmail" placeholder="sunil@gmail.com" required readonly style="opacity: 0.8; cursor: not-allowed;" />
-          </div>
-
-          <button type="submit" class="btn-submit-main" id="btnSavePersonal">Save to Firestore</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Withdrawal -->
-    <div class="modal-overlay" id="modalWithdraw">
-      <div class="modal-box">
-        <div class="modal-header">
-          <h3>Request Withdrawal</h3>
-          <button class="modal-close-btn" onclick="closeModal('modalWithdraw')">✕</button>
-        </div>
-        <form id="formWithdraw">
-          <div style="background: rgba(0,210,122,0.1); border: 1px solid rgba(0,210,122,0.3); border-radius: 10px; padding: 10px; margin-bottom: 14px; text-align: center;">
-            <span style="font-size: 0.72rem; color: #94a3b8; display: block;">Available Balance</span>
-            <span style="font-size: 1.3rem; font-weight: 800; color: #00d27a;" id="txtModalAvailBal">₹0.00</span>
-          </div>
-          <div class="input-row">
-            <label>Amount (₹) <span style="color: #00f2fe; font-size: 0.68rem;">(Min ₹1.00)</span></label>
-            <input type="number" id="inWithdrawAmount" min="1" step="0.1" placeholder="Minimum ₹1.00" required />
-          </div>
-          <div class="input-row">
-            <label>Transfer To</label>
-            <input type="text" id="inWithdrawDest" value="UPI: Not Set" readonly style="opacity: 0.7;" />
-          </div>
-          <button type="submit" class="btn-submit-main" id="btnConfirmWithdrawal">Confirm Payout</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="toast-pill" id="toastPill">Alert</div>
-
-  </div>
-
-  <!-- Firebase & Firestore SDKs v10 -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { 
-      getAuth, 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      sendPasswordResetEmail,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      getDoc, 
-      updateDoc,
-      collection,
-      query,
-      where,
-      getDocs,
-      runTransaction,
-      onSnapshot 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    // 1. Firebase Configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyASfCNcZx0KQZgaLCGNJPCw8Ml6R47is4k",
-      authDomain: "ndtflow-6102e.firebaseapp.com",
-      projectId: "ndtflow-6102e",
-      storageBucket: "ndtflow-6102e.firebasestorage.app",
-      messagingSenderId: "820246244808",
-      appId: "1:820246244808:web:2bdd9b798a54c6984064fd",
-      measurementId: "G-NE56T39SR5"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Direct and CORS-free GitHub Raw URL
-    const GITHUB_TASKS_URL = "https://raw.githubusercontent.com/ndtflow-lang/ndtflow/main/aa.json";
-
-    let currentBalance = 0.00;
-    let currentUserEmail = null;
-    let pendingTaskName = "";
-    let unsubUserListener = null;
-    let unsubBankListener = null;
-    let unsubWithdrawListener = null;
-
-    const toast = document.getElementById("toastPill");
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3000);
-    }
-    window.showToast = showToast;
-
-    // Fake/Temp mail domains blocklist
-    const BLOCKED_DOMAINS = ["tempmail.com", "10minutemail.com", "guerrillamail.com", "mailinator.com", "throwawaymail.com", "dispostable.com", "yopmail.com", "trashmail.com"];
-
-    function isInvalidOrFakeEmail(email) {
-      if (!email || !email.includes("@")) return true;
-      const domain = email.split("@")[1].toLowerCase();
-      return BLOCKED_DOMAINS.includes(domain);
-    }
-
-    function updateWalletUI(bal) {
-      if (bal !== undefined && bal !== null) {
-        currentBalance = parseFloat(bal);
-      }
-      const formatted = "₹" + currentBalance.toFixed(2);
-      document.getElementById("txtTopWalletBadge").textContent = formatted;
-      document.getElementById("txtWalletHeroBal").textContent = formatted;
-      document.getElementById("txtTotalEarned").textContent = formatted;
-      document.getElementById("txtModalAvailBal").textContent = formatted;
-    }
-
-    // Toggle Password Visibility
-    window.togglePassVisibility = function(inputId, btn) {
-      const input = document.getElementById(inputId);
-      if (input.type === "password") {
-        input.type = "text";
-        btn.style.color = "#00f2fe";
-      } else {
-        input.type = "password";
-        btn.style.color = "#64748b";
-      }
-    };
-
-    // Forgot Password Trigger
-    window.handleForgotPassword = async function() {
-      const email = document.getElementById("authLoginEmail").value.trim();
-      if (!email) {
-        showToast("Pehle apna Email address enter karein!");
-        return;
-      }
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showToast("Password reset link aapke email par bhej diya gaya hai!");
-      } catch (e) {
-        showToast("Reset Error: " + e.message);
-      }
-    };
-
-    // Auth screen tab switcher
-    window.switchAuthTab = function(tab) {
-      const btnLog = document.getElementById("tabAuthLogin");
-      const btnSign = document.getElementById("tabAuthSignup");
-      const formLog = document.getElementById("formLogin");
-      const formSign = document.getElementById("formSignup");
-      const welcomeTxt = document.getElementById("authWelcomeText");
-
-      if (tab === "login") {
-        btnLog.classList.add("active");
-        btnSign.classList.remove("active");
-        formLog.style.display = "block";
-        formSign.style.display = "none";
-        welcomeTxt.textContent = "Welcome Back 👋";
-      } else {
-        btnSign.classList.add("active");
-        btnLog.classList.remove("active");
-        formSign.style.display = "block";
-        formLog.style.display = "none";
-        welcomeTxt.textContent = "Create Account 🚀";
-      }
-    };
-
-    // 2. Generate Guaranteed Unique Referral Code
-    async function generateUniqueReferralCode() {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let uniqueCode = "";
-      let isUnique = false;
-
-      while (!isUnique) {
-        uniqueCode = "NDT";
-        for (let i = 0; i < 4; i++) {
-          uniqueCode += chars.charAt(Math.floor(Math.random() * chars.length));
+        // Android APK (WebView) चेकर
+        function isInsideApkWebView() {
+            const ua = navigator.userAgent || "";
+            const isAndroidWebView = /\bwv\b/i.test(ua) || /Version\/\d+\.\d+\s+Chrome\//i.test(ua);
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            return isAndroidWebView || isStandalone;
         }
 
-        const q = query(collection(db, "users"), where("userReferCode", "==", uniqueCode));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          isUnique = true;
-        }
-      }
-      return uniqueCode;
-    }
-
-    // 3. Realtime Listener for Current User's Profile, Balance & Bank Details
-    function listenUserData(email) {
-      if (unsubUserListener) unsubUserListener();
-      if (unsubBankListener) unsubBankListener();
-
-      // Listen to users collection
-      unsubUserListener = onSnapshot(doc(db, "users", email), (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          const bal = data.balance !== undefined ? data.balance : 0;
-          updateWalletUI(bal);
-
-          const myCode = data.userReferCode || data.referral_code || "NDT1234";
-          document.getElementById("displayUniqueReferCode").textContent = myCode;
-          document.getElementById("inputMyOwnReferral").value = myCode;
-          localStorage.setItem("user_unique_refer_code", myCode);
-
-          if (data.name) document.getElementById("inputFullName").value = data.name;
-          if (data.userId) document.getElementById("inputUserId").value = data.userId;
-          
-          const friendCode = data.FriendReferCode || data.friend_refer_code || "";
-          if (friendCode && friendCode !== "None") {
-            document.getElementById("inputFriendReferral").value = friendCode;
-          }
-
-          if (data.total_referrals !== undefined) {
-            document.getElementById("txtTotalReferralsCount").textContent = `${data.total_referrals} Joined`;
-          }
-        }
-      }, (err) => {
-        console.error("User listener error:", err);
-      });
-
-      // Listen to bank_details collection
-      unsubBankListener = onSnapshot(doc(db, "bank_details", email), (bSnap) => {
-        if (bSnap.exists()) {
-          const bd = bSnap.data();
-          document.getElementById("txtDisplayBankName").textContent = bd.bank_name || "Not Added Yet";
-          document.getElementById("txtDisplayAccNum").textContent = bd.account_number ? ("•••• •••• " + bd.account_number.slice(-4)) : "•••• •••• ----";
-          document.getElementById("txtDisplayIfsc").textContent = bd.ifsc_code || "----";
-          document.getElementById("txtDisplayHolder").textContent = bd.account_holder || "----";
-          document.getElementById("txtDisplayUpiId").textContent = bd.upi_id || "Not Set";
-          document.getElementById("inWithdrawDest").value = bd.upi_id ? ("UPI: " + bd.upi_id) : "UPI: Not Set";
-
-          document.getElementById("inBankName").value = bd.bank_name || "";
-          document.getElementById("inAccNum").value = bd.account_number || "";
-          document.getElementById("inIfsc").value = bd.ifsc_code || "";
-          document.getElementById("inHolder").value = bd.account_holder || "";
-          document.getElementById("inUpi").value = bd.upi_id || "";
-        }
-      }, (err) => {
-        console.error("Bank listener error:", err);
-      });
-
-      // Load Firestore Withdrawal History directly
-      listenWithdrawalHistoryFromFirestore(email);
-    }
-
-    // 4. Firestore-based Realtime Withdrawal History
-    function listenWithdrawalHistoryFromFirestore(email) {
-      if (unsubWithdrawListener) unsubWithdrawListener();
-
-      const q = query(collection(db, "withdrawals"), where("email", "==", email));
-      unsubWithdrawListener = onSnapshot(q, (snapshot) => {
-        const histContainer = document.getElementById("historyListContainer");
-        if (!histContainer) return;
-
-        if (snapshot.empty) {
-          histContainer.innerHTML = `<p id="txtNoHistoryNotice" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 14px;">No withdrawal history yet.</p>`;
-          document.getElementById("txtTotalWithdrawn").textContent = "₹0.00";
-          return;
-        }
-
-        let totalWithdrawnAmt = 0;
-        let docsArray = [];
-        snapshot.forEach(doc => {
-          const item = doc.data();
-          docsArray.push(item);
-          if (item.status && item.status.toLowerCase() === "approved") {
-            totalWithdrawnAmt += parseFloat(item.amount || 0);
-          }
-        });
-
-        docsArray.sort((a, b) => new Date(b.requested_at || 0) - new Date(a.requested_at || 0));
-
-        histContainer.innerHTML = "";
-        docsArray.forEach(tx => {
-          const row = document.createElement("div");
-          row.className = "recent-tx-row";
-
-          const statusLower = (tx.status || "pending").toLowerCase();
-          let statusClass = "tx-status-pill";
-          let statusLabel = "Pending";
-
-          if (statusLower === "approved") {
-            statusClass = "tx-status-pill approved";
-            statusLabel = "Approved";
-          } else if (statusLower === "rejected") {
-            statusClass = "tx-status-pill rejected";
-            statusLabel = "Rejected";
-          }
-
-          const displayDate = tx.requested_at ? new Date(tx.requested_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : "Recently";
-
-          row.innerHTML = `
-            <div class="tx-left-info">
-              <div class="tx-clock-badge">⏱</div>
-              <div>
-                <span style="font-size: 0.82rem; font-weight: 700; display: block;">Withdrawal Requested</span>
-                <span style="font-size: 0.65rem; color: #64748b;">${tx.transfer_to || "Bank/UPI"}</span>
-              </div>
-            </div>
-            <div class="tx-right-info">
-              <span class="tx-amount">-₹${parseFloat(tx.amount || 0).toFixed(2)}</span>
-              <div style="font-size: 0.62rem; color: #64748b;">${displayDate}</div>
-              <span class="${statusClass}">${statusLabel}</span>
-            </div>
-          `;
-          histContainer.appendChild(row);
-        });
-
-        document.getElementById("txtTotalWithdrawn").textContent = "₹" + totalWithdrawnAmt.toFixed(2);
-      }, (err) => {
-        console.error("Withdrawal history error:", err);
-      });
-    }
-    window.loadWithdrawalHistoryFromFirestore = () => {
-      if (currentUserEmail) listenWithdrawalHistoryFromFirestore(currentUserEmail);
-    };
-
-    // 5. Sign-Up Form Submit (Fake Gmail & Self-Referral Protection with Anti-Fraud Penalty Warning)
-    document.getElementById("formSignup").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("authSignEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("authSignPass").value.trim();
-      const confirmPass = document.getElementById("authSignConfirmPass").value.trim();
-      const enteredReferCode = document.getElementById("authSignReferralCode") ? document.getElementById("authSignReferralCode").value.trim().toUpperCase() : "";
-
-      if (isInvalidOrFakeEmail(email)) {
-        showToast("Error: Fake ya temporary mail allow nahi hai! Real Gmail use karein.");
-        return;
-      }
-
-      if (pass !== confirmPass) {
-        showToast("Error: Dono password match nahi ho rahe hain!");
-        return;
-      }
-
-      if (pass.length < 6) {
-        showToast("Password kam se kam 6 characters ka hona chahiye!");
-        return;
-      }
-
-      const btn = document.getElementById("btnSignupSubmit");
-      btn.disabled = true;
-      btn.textContent = "Creating Account...";
-
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-        const uniqueReferCode = await generateUniqueReferralCode();
-        let referrerEmail = null;
-
-        // Self-referral protection & Friend referral credit
-        if (enteredReferCode !== "") {
-          if (enteredReferCode === uniqueReferCode) {
-            showToast("Aap apna hi referral code use nahi kar sakte!");
-          } else {
-            const refQ = query(collection(db, "users"), where("userReferCode", "==", enteredReferCode));
-            const refSnap = await getDocs(refQ);
-
-            if (!refSnap.empty) {
-              const referrerDoc = refSnap.docs[0];
-              referrerEmail = referrerDoc.id;
-
-              // Friend referral credit via atomic transaction
-              const referrerRef = doc(db, "users", referrerEmail);
-              await runTransaction(db, async (transaction) => {
-                const rDoc = await transaction.get(referrerRef);
-                if (rDoc.exists()) {
-                  const prevBal = parseFloat(rDoc.data().balance || 0);
-                  const prevRefs = parseInt(rDoc.data().total_referrals || 0);
-                  transaction.update(referrerRef, {
-                    balance: prevBal + 5.00,
-                    total_referrals: prevRefs + 1
-                  });
-                }
-              });
-            } else {
-              showToast("Referral code exist nahi karta, par account ban gaya.");
+        function enforceAppOnly() {
+            if (!isInsideApkWebView()) {
+                document.getElementById("appOnlyLock").style.display = "flex";
+                document.getElementById("appMainContent").style.display = "none";
+                document.getElementById("main-body").classList.add("body-locked");
+                return false;
             }
-          }
+            return true;
         }
 
-        // Firestore user schema save
-        await setDoc(doc(db, "users", email), {
-          email: email,
-          name: email.split("@")[0],
-          userId: email.split("@")[0] + "123",
-          userReferCode: uniqueReferCode,
-          FriendReferCode: enteredReferCode || "None",
-          referred_by: referrerEmail || "None",
-          balance: 5,
-          total_referrals: 0,
-          createdAt: new Date().toISOString()
-        });
-
-        showToast("Account ban gaya! Real user verification ke baad bonus add hoga.");
-        switchAuthTab('login');
-        document.getElementById("authLoginEmail").value = email;
-      } catch (err) {
-        showToast(err.message || "Signup failed!");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Create New Account (Get ₹5) ➔";
-      }
-    });
-
-    // 6. Login Form Submit
-    document.getElementById("formLogin").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("authLoginEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("authLoginPass").value.trim();
-
-      if (!email || !pass) return;
-
-      const btn = document.getElementById("btnLoginSubmit");
-      btn.disabled = true;
-      btn.textContent = "Logging in...";
-
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        localStorage.setItem("user_registered_email", email);
-        showToast("Login safal raha!");
-        document.getElementById("screenAuth").style.display = "none";
-      } catch (err) {
-        showToast("Login Error: " + (err.message || "Invalid login credentials"));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Login to Account ➔";
-      }
-    });
-
-    // 7. Withdrawal Submit (Zero double-click risk + Bank Details Verification required)
-    document.getElementById("formWithdraw").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btnConfirmWithdrawal");
-      const amount = parseFloat(document.getElementById("inWithdrawAmount").value);
-      const dest = document.getElementById("inWithdrawDest").value;
-
-      if (!currentUserEmail) {
-        showToast("Pehle login karein!");
-        return;
-      }
-
-      // Check: Bank/UPI added or not
-      if (!dest || dest.includes("Not Set")) {
-        showToast("Error: Pehle 'Add Account' par jakar apna Bank ya UPI ID jodein!");
-        return;
-      }
-
-      if (isNaN(amount) || amount < 1) {
-        showToast("Minimum withdrawal amount ₹1.00 hai!");
-        return;
-      }
-
-      if (amount > currentBalance) {
-        showToast("Error: Available balance kam hai!");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Processing...";
-
-      try {
-        const userRef = doc(db, "users", currentUserEmail);
-        const withdrawId = "w_" + Date.now();
-        const withdrawRef = doc(db, "withdrawals", withdrawId);
-
-        await runTransaction(db, async (transaction) => {
-          const uDoc = await transaction.get(userRef);
-          if (!uDoc.exists()) {
-            throw new Error("User record nahi mila!");
-          }
-
-          const existingBalance = parseFloat(uDoc.data().balance || 0);
-          if (existingBalance < amount) {
-            throw new Error("Paryapt balance nahi hai!");
-          }
-
-          const updatedBal = existingBalance - amount;
-          transaction.update(userRef, { balance: updatedBal });
-
-          transaction.set(withdrawRef, {
-            withdrawal_id: withdrawId,
-            email: currentUserEmail,
-            amount: amount,
-            transfer_to: dest,
-            status: "pending",
-            reject_reason: "",
-            requested_at: new Date().toISOString()
-          });
-        });
-
-        closeModal("modalWithdraw");
-        document.getElementById("inWithdrawAmount").value = "";
-        showToast("Withdrawal request lag gayi aur balance deduct ho gaya!");
-      } catch (err) {
-        showToast("Withdrawal error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Confirm Payout";
-      }
-    });
-
-    // 8. Save Bank Details to Firestore (`bank_details` collection)
-    document.getElementById("dedicatedBankForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUserEmail) {
-        showToast("Pehle login karein!");
-        return;
-      }
-
-      const btn = document.getElementById("btnSaveBankDetails");
-      btn.disabled = true;
-      btn.textContent = "Saving to Database...";
-
-      const bank = document.getElementById("inBankName").value.trim();
-      const acc = document.getElementById("inAccNum").value.trim();
-      const ifsc = document.getElementById("inIfsc").value.trim();
-      const holder = document.getElementById("inHolder").value.trim();
-      const upi = document.getElementById("inUpi").value.trim();
-
-      try {
-        await setDoc(doc(db, "bank_details", currentUserEmail), {
-          email: currentUserEmail,
-          bank_name: bank,
-          account_number: acc,
-          ifsc_code: ifsc,
-          account_holder: holder,
-          upi_id: upi,
-          updated_at: new Date().toISOString()
-        }, { merge: true });
-
-        showToast("Bank details Firestore me save ho gayi!");
-        switchScreen("Wallet");
-      } catch (err) {
-        showToast("Save error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save & Submit Bank Details";
-      }
-    });
-
-    // 9. Save Personal Info to Firestore (`users` collection)
-    document.getElementById("formPersonalDetails").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUserEmail) return;
-
-      const btn = document.getElementById("btnSavePersonal");
-      btn.disabled = true;
-      btn.textContent = "Saving to Database...";
-
-      const name = document.getElementById("inputFullName").value.trim();
-      const userId = document.getElementById("inputUserId").value.trim();
-      const friendCode = document.getElementById("inputFriendReferral").value.trim() || "None";
-
-      try {
-        await updateDoc(doc(db, "users", currentUserEmail), {
-          name: name,
-          userId: userId,
-          FriendReferCode: friendCode,
-          updatedAt: new Date().toISOString()
-        });
-
-        showToast("Personal details Firestore me save ho gayi!");
-        closeModal("modalPersonal");
-      } catch (err) {
-        showToast("Save error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save to Firestore";
-      }
-    });
-
-    // 10. Auth State Observer
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUserEmail = user.email.toLowerCase();
-        localStorage.setItem("user_registered_email", currentUserEmail);
-        document.getElementById("inputEmail").value = currentUserEmail;
-        document.getElementById("screenAuth").style.display = "none";
-        listenUserData(currentUserEmail);
-        fetchTasksFromGitHub();
-      } else {
-        currentUserEmail = null;
-        if (unsubUserListener) unsubUserListener();
-        if (unsubBankListener) unsubBankListener();
-        if (unsubWithdrawListener) unsubWithdrawListener();
-        document.getElementById("screenAuth").style.display = "flex";
-        switchAuthTab('signup');
-      }
-    });
-
-    // 11. Dynamic Tasks from GitHub aa.json (CORS Preflight Free)
-    async function fetchTasksFromGitHub() {
-      const list = document.getElementById("taskListDynamic");
-      if (!list) return;
-
-      try {
-        const response = await fetch(GITHUB_TASKS_URL + "?nocache=" + Date.now());
-
-        if (!response.ok) {
-          throw new Error("HTTP Status: " + response.status);
+        async function loadVideos() {
+            const container = document.getElementById("moviesContainer");
+            if (!JSON_URL || JSON_URL.trim() === "") {
+                container.innerHTML = "<p style='color:#888; font-size:13px; grid-column:span 2; text-align:center; padding:30px;'>JSON लिंक जोड़ा नहीं गया है। कृपया <b>JSON_URL</b> में अपनी फ़ाइल का लिंक डालें।</p>";
+                return;
+            }
+            try {
+                const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+                const data = await res.json();
+                allVideos = Array.isArray(data) ? data : [];
+                renderVideos(allVideos);
+            } catch (err) {
+                container.innerHTML = "<p style='color:#e50914; font-size:13px; grid-column:span 2; text-align:center; padding:30px;'>JSON लोड करने में दिक्कत आई। कृपया लिंक जांचें।</p>";
+            }
         }
 
-        const data = await response.json();
-        const tasks = data.tasks || (Array.isArray(data) ? data : []);
+        function renderVideos(list) {
+            const container = document.getElementById("moviesContainer");
+            container.innerHTML = "";
 
-        if (tasks.length === 0) {
-          list.innerHTML = `<p style="text-align: center; font-size: 0.8rem; color: #64748b; padding: 20px;">No tasks available right now.</p>`;
-          return;
+            if (!list || list.length === 0) {
+                container.innerHTML = "<p style='color:#888; font-size:13px; grid-column:span 2; text-align:center; padding:30px;'>कोई मूवी नहीं मिली।</p>";
+                return;
+            }
+
+            list.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "movie-card";
+                card.onclick = () => openPlayer(item);
+
+                const imgUrl = item.image || item.thumbnail || "";
+                const yearMatch = (item.title || "").match(/20\d{2}/);
+                const year = yearMatch ? yearMatch[0] : (item.year || "");
+
+                card.innerHTML = `
+                    <div class="poster-box">
+                        <img src="${imgUrl}" alt="${item.title || ''}" loading="lazy">
+                        <div class="play-overlay-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>
+                        </div>
+                    </div>
+                    <div class="card-info-box">
+                        <div class="card-title">${item.title || 'Untitled'}</div>
+                        <div class="card-meta-row">
+                            <span class="badge-hd">HD</span>
+                            <span class="card-year">${year}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
         }
 
-        list.innerHTML = "";
-        tasks.forEach(t => {
-          let badge = "badge-cyan";
-          let label = "Open";
-          let cat = "all";
-          let svg = `<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
-
-          const title = (t.title || "").toLowerCase();
-          if (title.includes("youtube") && title.includes("subscribe")) {
-            badge = "badge-red"; label = "Subscribe"; cat = "youtube";
-            svg = `<svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>`;
-          } else if (title.includes("video")) {
-            badge = "badge-red"; label = "Watch"; cat = "youtube";
-            svg = `<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
-          } else if (title.includes("telegram")) {
-            badge = "badge-cyan"; label = "Join"; cat = "telegram";
-            svg = `<svg viewBox="0 0 24 24"><path d="M21.198 2.433a2.242 2.242 0 0 0-1.022.215l-16.7 6.44c-.958.37-1.45 1.448-.99 2.37.28.56.84.93 1.46.99l4.5 1.4 1.4 4.5c.21.68.83 1.15 1.55 1.15.22 0 .43-.04.64-.13l2.87-1.22 3.73 2.92c.67.52 1.63.43 2.19-.21.36-.42.52-.98.43-1.53l-2.4-15.1c-.13-.82-.76-1.47-1.57-1.63z"/></svg>`;
-          } else if (title.includes("instagram")) {
-            badge = "badge-pink"; label = "Follow"; cat = "social";
-            svg = `<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`;
-          }
-
-          const item = document.createElement("div");
-          item.className = "task-box-card";
-          item.setAttribute("data-cat", cat);
-          item.innerHTML = `
-            <div class="task-card-left">
-              <div class="task-badge-icon ${badge}">
-                ${svg}
-              </div>
-              <div class="task-info-content">
-                <h3>${t.title || "Task"}</h3>
-                <p>${t.desc || "Complete task and send WhatsApp screenshot"}</p>
-                <div class="task-timer">⏱ ${t.time || "1 min"}</div>
-              </div>
-            </div>
-            <div class="task-card-right">
-              <span class="task-reward-value">+₹${t.reward || "0.20"}</span>
-              <button class="btn-action-cyan" onclick="initiateTaskAction('${t.url || "#"}', '${t.title || "Task"}', '${t.reward || "0.20"}')">${label}</button>
-            </div>
-          `;
-          list.appendChild(item);
-        });
-      } catch (err) {
-        console.error("Task load error:", err);
-        list.innerHTML = `<p style="text-align: center; font-size: 0.78rem; color: #ef4444; padding: 20px;">Task load error: ${err.message}</p>`;
-      }
-    }
-    window.fetchTasksFromGitHub = fetchTasksFromGitHub;
-
-    // Helper functions
-    window.initiateTaskAction = function(url, taskTitle, rewardAmt) {
-      pendingTaskName = taskTitle;
-      if (url && url !== "#") {
-        window.open(url, "_blank");
-      }
-      document.getElementById("txtTaskVerifyTitle").textContent = taskTitle;
-      openModal("modalTaskVerify");
-    };
-
-    // Formatted WhatsApp proof verification message with anti-fraud tags
-    window.sendTaskProofToWhatsApp = function() {
-      const savedEmail = currentUserEmail || "Not Provided";
-      const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-      const message = `*NDTFlow Task Verification Proof*\n\n` +
-        `👤 *User Registered Email:* ${savedEmail}\n` +
-        `📌 *Completed Task:* ${pendingTaskName}\n` +
-        `🕒 *Timestamp:* ${timestamp}\n\n` +
-        `⚠️ *Note:* Main is account ka screenshot attach kar raha hoon. Meri details database se verify karke reward credit karein.`;
-
-      const waUrl = `https://wa.me/919835037619?text=${encodeURIComponent(message)}`;
-      window.open(waUrl, "_blank");
-      closeModal("modalTaskVerify");
-      showToast("WhatsApp open ho raha hai! Original screenshot attach karein.");
-    };
-
-    window.filterTasks = function(btn, category) {
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".task-box-card").forEach(card => {
-        if (category === "all" || card.getAttribute("data-cat") === category) {
-          card.style.display = "flex";
-        } else {
-          card.style.display = "none";
+        function filterMovies() {
+            const query = document.getElementById("searchBox").value.trim().toLowerCase();
+            const filtered = allVideos.filter(v => (v.title || "").toLowerCase().includes(query));
+            renderVideos(filtered);
         }
-      });
-    };
 
-    window.copyReferCode = function() {
-      const code = document.getElementById("displayUniqueReferCode").textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        showToast("Referral Code copied: " + code);
-      }).catch(() => {
-        showToast("Copied: " + code);
-      });
-    };
+        function openPlayer(movie) {
+            if (!isInsideApkWebView()) {
+                enforceAppOnly();
+                return;
+            }
+            const url = movie.link || movie.embed_url || "";
+            document.getElementById("videoIframe").src = url;
+            const modal = document.getElementById("playerModal");
+            modal.classList.remove("is-fullscreen");
+            modal.style.display = "flex";
+            document.getElementById("main-body").classList.add("body-locked");
+            window.history.pushState({ playerOpen: true }, "");
+        }
 
-    window.shareReferralLink = function() {
-      const code = document.getElementById("displayUniqueReferCode").textContent;
-      const shareUrl = window.location.href.split("?")[0] + "?ref=" + code;
-      if (navigator.share) {
-        navigator.share({
-          title: "NDTFlow Hub",
-          text: `NDTFlow par genuine tasks karke paise kamayein! Mera code use karein: ${code}`,
-          url: shareUrl
+        async function toggleFullScreen(enable) {
+            const modal = document.getElementById("playerModal");
+            const wrapper = document.getElementById("videoWrapper");
+
+            if (enable) {
+                modal.classList.add("is-fullscreen");
+                window.history.pushState({ isFullscreen: true }, "");
+                try {
+                    if (wrapper.requestFullscreen) {
+                        await wrapper.requestFullscreen();
+                    } else if (wrapper.webkitRequestFullscreen) {
+                        wrapper.webkitRequestFullscreen();
+                    }
+                    if (screen.orientation && screen.orientation.lock) {
+                        await screen.orientation.lock("landscape");
+                    }
+                } catch (e) {}
+            } else {
+                modal.classList.remove("is-fullscreen");
+                try {
+                    if (screen.orientation && screen.orientation.unlock) {
+                        screen.orientation.unlock();
+                    }
+                    if (document.fullscreenElement || document.webkitFullscreenElement) {
+                        if (document.exitFullscreen) {
+                            await document.exitFullscreen();
+                        } else if (document.webkitExitFullscreen) {
+                            document.webkitExitFullscreen();
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        document.addEventListener("fullscreenchange", () => {
+            const modal = document.getElementById("playerModal");
+            if (!document.fullscreenElement) {
+                modal.classList.remove("is-fullscreen");
+                try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+            } else {
+                modal.classList.add("is-fullscreen");
+            }
         });
-      } else {
-        navigator.clipboard.writeText(shareUrl);
-        showToast("Referral Link copied!");
-      }
-    };
 
-    window.openModal = function(id) { document.getElementById(id).style.display = "flex"; };
-    window.closeModal = function(id) { document.getElementById(id).style.display = "none"; };
-    window.openPersonalInfoModal = function() { openModal("modalPersonal"); };
-    window.openWithdrawModal = function() { openModal("modalWithdraw"); };
+        function closePlayer() {
+            toggleFullScreen(false);
+            document.getElementById("videoIframe").src = "";
+            document.getElementById("playerModal").style.display = "none";
+            document.getElementById("main-body").classList.remove("body-locked");
+        }
 
-    window.executeLogout = function() {
-      if (confirm("Kya aap sach me logout karna chahte hain?")) {
-        signOut(auth).then(() => {
-          localStorage.removeItem("user_registered_email");
-          showToast("Account logged out!");
-          setTimeout(() => { location.reload(); }, 600);
+        window.addEventListener("popstate", () => {
+            const modal = document.getElementById("playerModal");
+            if (modal.classList.contains("is-fullscreen")) {
+                toggleFullScreen(false);
+            } else if (modal.style.display === "flex") {
+                closePlayer();
+            }
         });
-      }
-    };
 
-    // Navigation Stack
-    const screens = {
-      Home: document.getElementById("viewHome"),
-      Refer: document.getElementById("viewRefer"),
-      Wallet: document.getElementById("viewWallet"),
-      BankForm: document.getElementById("viewBankForm"),
-      Settings: document.getElementById("viewSettings")
-    };
-
-    const navBtns = {
-      Home: document.getElementById("navHome"),
-      Refer: document.getElementById("navRefer"),
-      Wallet: document.getElementById("navWallet"),
-      Settings: document.getElementById("navSettings")
-    };
-
-    window.switchScreen = function(screenName, addToHistory = true) {
-      Object.keys(screens).forEach(k => {
-        screens[k].classList.remove("active");
-        if (navBtns[k]) navBtns[k].classList.remove("active");
-      });
-
-      screens[screenName].classList.add("active");
-      if (navBtns[screenName]) {
-        navBtns[screenName].classList.add("active");
-      } else if (screenName === "BankForm") {
-        navBtns.Wallet.classList.add("active");
-      }
-
-      const topWalletBtn = document.getElementById("btnTopWallet");
-      topWalletBtn.style.display = (screenName === "Home" || screenName === "Refer") ? "flex" : "none";
-
-      const subHeading = document.getElementById("viewSubHeading");
-      if (screenName === "Home") subHeading.textContent = "Complete tasks and earn bonus money";
-      else if (screenName === "Refer") subHeading.textContent = "Invite friends and earn bonus per join";
-      else if (screenName === "Wallet") subHeading.textContent = "Manage your earnings and withdrawals";
-      else if (screenName === "BankForm") subHeading.textContent = "Apni Bank aur UPI details fill karein";
-      else if (screenName === "Settings") subHeading.textContent = "Account settings & personal preferences";
-
-      if (addToHistory) {
-        window.history.replaceState({ screen: screenName }, "", "#" + screenName);
-      }
-    };
-
-    window.addEventListener("popstate", (event) => {
-      if (event.state && event.state.screen) {
-        switchScreen(event.state.screen, false);
-      } else {
-        switchScreen("Home", false);
-      }
-    });
-
-    window.history.replaceState({ screen: "Home" }, "", "#Home");
-
-    document.getElementById("btnTopAvatar").addEventListener("click", () => switchScreen("Settings"));
-    document.getElementById("btnTopWallet").addEventListener("click", () => switchScreen("Wallet"));
-  </script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (enforceAppOnly()) {
+                loadVideos();
+            }
+        });
+    </script>
 </body>
 </html>
