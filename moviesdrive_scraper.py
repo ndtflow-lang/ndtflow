@@ -11,7 +11,7 @@ START_URL = "https://new7.moviesdrive.cyou/"
 OUTPUT_FILE = "movies_play.json"
 STATE_FILE = "moviesdrive_state.json"
 MAX_PAGES_PER_RUN = 5       # एक बार में कितने पेज चेक होंगे (0 रखने पर अनलिमिटेड चलेगा)
-TOTAL_PAGES_ESTIMATE = 640  # टाइमिंग का अंदाज़ा लगाने के लिए
+TOTAL_PAGES_ESTIMATE = 640  # कुल पेज लिमिट / टाइमिंग अंदाज़ा
 # ==================================================
 
 headers = {
@@ -44,6 +44,18 @@ def save_json(filepath, data):
 def make_key(title):
     """डुप्लीकेट रोकने के लिए टाइटल से एक साफ़ की बनाएं"""
     return re.sub(r"\s+", " ", str(title or "").strip().lower())
+
+
+def get_next_page_url(current_url, soup):
+    """Next बटन ढूँढें; न मिले तो अपने-आप /page/N/ बनाएं"""
+    next_btn = soup.select_one("a.page-btn.next-btn")
+    if next_btn and next_btn.has_attr("href"):
+        return urljoin(current_url, next_btn["href"].strip())
+
+    # ऑटो-फॉलबैक: /page/2/, /page/3/ ...
+    match = re.search(r"/page/(\d+)/?", current_url)
+    next_num = int(match.group(1)) + 1 if match else 2
+    return urljoin(START_URL, f"page/{next_num}/")
 
 
 def get_direct_play_link(session, post_url):
@@ -79,6 +91,7 @@ def main():
     pages_done = 0
     total_added = 0
     new_insert_pos = 0
+    empty_streak = 0
 
     session = requests.Session()
     session.headers.update(headers)
@@ -91,26 +104,44 @@ def main():
             print(f"\nBatch limit ({MAX_PAGES_PER_RUN} pages) reached. Saving state.")
             break
 
-        print(f"\n=== Scraping Page: {current_url} ===")
-        try:
-            res = session.get(current_url, timeout=15)
-            res.encoding = "utf-8"
-            if res.status_code != 200:
-                print(f"Failed to load page (Status {res.status_code})")
-                break
-        except Exception as e:
-            print(f"Page load error: {e}")
-            break
-
-        soup = BeautifulSoup(res.text, "html.parser")
-        cards = soup.select("div.poster-card")
-        if not cards:
-            print("No poster cards found. Reached end.")
+        # अगर 640 पेज की सीमा पूरी हो जाए
+        m_page = re.search(r"/page/(\d+)/?", current_url)
+        if m_page and int(m_page.group(1)) > TOTAL_PAGES_ESTIMATE and not initial_done:
+            print(f"Reached {TOTAL_PAGES_ESTIMATE} pages limit! Marking initial scan done.")
             state["initial_scan_done"] = True
             state["next_url"] = START_URL
             save_json(STATE_FILE, state)
             break
 
+        print(f"\n=== Scraping Page: {current_url} ===")
+        try:
+            res = session.get(current_url, timeout=15)
+            res.encoding = "utf-8"
+            if res.status_code != 200:
+                print(f"Failed to load page (Status {res.status_code}) — stopping this run safely.")
+                break
+        except Exception as e:
+            print(f"Page load error: {e} — stopping this run safely.")
+            break
+
+        soup = BeautifulSoup(res.text, "html.parser")
+        cards = soup.select("div.poster-card")
+        if not cards:
+            empty_streak += 1
+            print(f"No poster cards found on {current_url} (empty streak: {empty_streak}).")
+            if empty_streak >= 3:
+                print("3 empty pages in a row. Marking initial scan done.")
+                state["initial_scan_done"] = True
+                state["next_url"] = START_URL
+                save_json(STATE_FILE, state)
+                break
+            current_url = get_next_page_url(current_url, soup)
+            state["next_url"] = current_url
+            save_json(STATE_FILE, state)
+            pages_done += 1
+            continue
+
+        empty_streak = 0
         added_count = 0
 
         for card in cards:
@@ -165,18 +196,12 @@ def main():
         save_json(OUTPUT_FILE, data)
         pages_done += 1
 
-        next_btn = soup.select_one("a.page-btn.next-btn")
-        if next_btn and next_btn.has_attr("href"):
-            current_url = urljoin(current_url, next_btn["href"].strip())
-            state["next_url"] = current_url
-            save_json(STATE_FILE, state)
-            print(f"  [Saved] Added: {added_count} | Next: {current_url}")
-        else:
-            print("All pages completed!")
-            state["initial_scan_done"] = True
-            state["next_url"] = START_URL
-            save_json(STATE_FILE, state)
-            break
+        # अगला पेज सेट करें और तुरंत state सेव करें
+        current_url = get_next_page_url(current_url, soup)
+        state["next_url"] = current_url
+        state["initial_scan_done"] = initial_done
+        save_json(STATE_FILE, state)
+        print(f"  [Saved] Added: {added_count} | Next: {current_url}")
 
     elapsed = time.time() - start_time
     avg_per_page = elapsed / max(pages_done, 1)
@@ -189,7 +214,7 @@ def main():
     print(f"Time taken: {elapsed:.1f} seconds ({elapsed/60:.2f} min)")
     print(f"Average per page: {avg_per_page:.1f} seconds")
     print(f"Estimated time for {TOTAL_PAGES_ESTIMATE} pages: ~{est_total_min:.1f} min")
-    print(f"✅ Done!")
+    print("✅ Done!")
 
 
 if __name__ == "__main__":
