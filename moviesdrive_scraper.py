@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 START_URL = "https://new7.moviesdrive.cyou/"
 OUTPUT_FILE = "movies_play.json"
 STATE_FILE = "moviesdrive_state.json"
-MAX_PAGES_PER_RUN = 50       # एक बार में कितने पेज चेक होंगे (0 रखने पर अनलिमिटेड चलेगा)
+MAX_PAGES_PER_RUN = 20       # एक बार में कितने पेज चेक होंगे (0 रखने पर अनलिमिटेड चलेगा)
 TOTAL_PAGES_ESTIMATE = 640   # कुल पेज लिमिट / टाइमिंग अंदाज़ा
 # ==================================================
 
