@@ -11,7 +11,7 @@ START_URL = "https://new7.moviesdrive.cyou/"
 OUTPUT_FILE = "movies_play.json"
 STATE_FILE = "moviesdrive_state.json"
 MAX_PAGES_PER_RUN = 65       # एक बार में कितने पेज चेक होंगे (0 रखने पर अनलिमिटेड चलेगा)
-TOTAL_PAGES_ESTIMATE = 640  # कुल पेज लिमिट / टाइमिंग अंदाज़ा
+TOTAL_PAGES_ESTIMATE = 640   # कुल पेज लिमिट / टाइमिंग अंदाज़ा
 # ==================================================
 
 headers = {
@@ -46,6 +46,11 @@ def make_key(title):
     return re.sub(r"\s+", " ", str(title or "").strip().lower())
 
 
+def is_valid_play_link(url):
+    """चेक करें कि लिंक असली playdrive.vip/e/ एम्बेड लिंक है या नहीं"""
+    return "playdrive.vip/e/" in str(url or "").strip().lower()
+
+
 def get_next_page_url(current_url, soup):
     """Next बटन ढूँढें; न मिले तो अपने-आप /page/N/ बनाएं"""
     next_btn = soup.select_one("a.page-btn.next-btn")
@@ -59,7 +64,7 @@ def get_next_page_url(current_url, soup):
 
 
 def get_direct_play_link(session, post_url):
-    """पोस्टर के अंदर जाकर 'WATCH ONLINE' वाला डायरेक्ट प्ले लिंक निकालें"""
+    """सिर्फ़ असली playdrive.vip/e/ एम्बेड/प्ले लिंक निकालें"""
     try:
         res = session.get(post_url, headers=headers, timeout=15)
         res.encoding = "utf-8"
@@ -69,13 +74,17 @@ def get_direct_play_link(session, post_url):
         soup = BeautifulSoup(res.text, "html.parser")
 
         for a in soup.find_all("a", href=True):
-            text = a.get_text(strip=True).upper()
-            href = a["href"].strip()
-            if "WATCH ONLINE" in text or "playdrive.vip" in href:
-                return urljoin(post_url, href)
+            href = urljoin(post_url, a["href"].strip())
+            if is_valid_play_link(href):
+                return href
     except Exception as e:
         print(f"    [Error] Play link failed ({post_url}): {e}")
     return ""
+
+
+def rebuild_index_map(data):
+    """लिस्ट से मूवी हटने या जुड़ने पर index_map को ताज़ा करें"""
+    return {make_key(item.get("title")): idx for idx, item in enumerate(data)}
 
 
 def main():
@@ -86,10 +95,12 @@ def main():
     current_url = START_URL if initial_done else state.get("next_url", START_URL)
 
     data = load_json(OUTPUT_FILE, [])
-    index_map = {make_key(item.get("title")): idx for idx, item in enumerate(data)}
+    index_map = rebuild_index_map(data)
 
     pages_done = 0
     total_added = 0
+    total_updated = 0
+    total_removed = 0
     new_insert_pos = 0
     empty_streak = 0
 
@@ -143,6 +154,8 @@ def main():
 
         empty_streak = 0
         added_count = 0
+        updated_count = 0
+        removed_count = 0
 
         for card in cards:
             a_tag = card.find_parent("a", href=True)
@@ -160,14 +173,45 @@ def main():
 
             key = make_key(title)
 
+            # अगर मूवी पहले से JSON में मौजूद है
             if key in index_map:
+                existing_idx = index_map[key]
+                existing_link = data[existing_idx].get("link", "")
+
+                # 1) अगर पहले से सही प्ले लिंक है, तो स्किप कर दें
+                if is_valid_play_link(existing_link):
+                    continue
+
+                # 2) अगर पुराना लिंक गलत/खाली है, तो वेबसाइट से दोबारा चेक करें
+                print(f"  [Re-checking] {title}")
+                play_link = get_direct_play_link(session, post_url)
+
+                if play_link:
+                    data[existing_idx]["link"] = play_link
+                    if image:
+                        data[existing_idx]["image"] = image
+                    updated_count += 1
+                    total_updated += 1
+                    print(f"    [Updated] सही प्ले लिंक मिल गया: {title}")
+                else:
+                    # अगर वेबसाइट पर सही प्ले लिंक नहीं मिला तो JSON से हटा दें
+                    data.pop(existing_idx)
+                    index_map = rebuild_index_map(data)
+                    if initial_done and existing_idx < new_insert_pos:
+                        new_insert_pos = max(0, new_insert_pos - 1)
+                    removed_count += 1
+                    total_removed += 1
+                    print(f"    [Removed] प्ले लिंक नहीं मिला, JSON से हटाया गया: {title}")
+
+                time.sleep(0.5)
                 continue
 
+            # नई मूवी के लिए प्ले लिंक निकालें
             print(f"  Fetching play link: {title}")
             play_link = get_direct_play_link(session, post_url)
 
             if not play_link:
-                print("    [Skipped] Play link not found.")
+                print("    [Skipped] Valid playdrive.vip/e/ link not found.")
                 continue
 
             item = {
@@ -178,11 +222,7 @@ def main():
 
             if initial_done:
                 data.insert(new_insert_pos, item)
-                index_map = {
-                    k: (v + 1 if v >= new_insert_pos else v)
-                    for k, v in index_map.items()
-                }
-                index_map[key] = new_insert_pos
+                index_map = rebuild_index_map(data)
                 new_insert_pos += 1
             else:
                 data.append(item)
@@ -201,7 +241,10 @@ def main():
         state["next_url"] = current_url
         state["initial_scan_done"] = initial_done
         save_json(STATE_FILE, state)
-        print(f"  [Saved] Added: {added_count} | Next: {current_url}")
+        print(
+            f"  [Saved] Added: {added_count} | Updated: {updated_count} "
+            f"| Removed: {removed_count} | Next: {current_url}"
+        )
 
     elapsed = time.time() - start_time
     avg_per_page = elapsed / max(pages_done, 1)
@@ -210,6 +253,8 @@ def main():
     print("\n===== TIMING REPORT =====")
     print(f"Pages done this run: {pages_done}")
     print(f"New movies added: {total_added}")
+    print(f"Old movies updated (fixed link): {total_updated}")
+    print(f"Invalid movies removed from JSON: {total_removed}")
     print(f"Total items in {OUTPUT_FILE}: {len(data)}")
     print(f"Time taken: {elapsed:.1f} seconds ({elapsed/60:.2f} min)")
     print(f"Average per page: {avg_per_page:.1f} seconds")
