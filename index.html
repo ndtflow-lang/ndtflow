@@ -29,7 +29,7 @@
             margin: 0 auto;
         }
 
-        /* HEADER: नाम बिल्कुल बीच में और दाएँ कोने में नोटिफिकेशन बटन */
+        /* HEADER */
         .header-bar {
             display: grid;
             grid-template-columns: 44px 1fr 44px;
@@ -74,7 +74,7 @@
             background-color: #161616;
             border: 1px solid #262626;
             color: #ffffff;
-            text-decoration: none;
+            cursor: pointer;
             position: relative;
         }
 
@@ -89,12 +89,12 @@
         }
 
         /* SEARCH BAR */
-        .search-container { padding: 12px 16px 10px 16px; }
+        .search-container { padding: 12px 16px 8px 16px; }
         .search-wrapper { position: relative; display: flex; align-items: center; }
         .search-wrapper .search-icon { position: absolute; left: 14px; color: #888; pointer-events: none; }
         .search-input {
             width: 100%;
-            padding: 12px 16px 12px 42px;
+            padding: 11px 16px 11px 42px;
             font-size: 13px;
             border: 1.5px solid #222;
             border-radius: 25px;
@@ -104,14 +104,245 @@
         }
         .search-input:focus { border-color: #E50914; }
 
-        /* SECTION HEADER */
+        /* TOP NAVIGATION CATEGORY BAR */
+        .top-cat-wrapper {
+            position: relative;
+            padding: 6px 16px 10px 16px;
+            z-index: 950;
+        }
+
+        .main-cat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .category-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+        }
+        .category-bar::-webkit-scrollbar { display: none; }
+
+        .cat-chip {
+            flex: 0 0 auto;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #161616;
+            border: 1px solid #2a2a2a;
+            color: #cfcfcf;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-chip.active {
+            background: #E50914;
+            border-color: #E50914;
+            color: #ffffff;
+        }
+
+        /* 3-LINE FILTER BUTTON */
+        .filter-icon-btn {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #161616;
+            border: 1px solid #2e2e2e;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+        }
+        .filter-icon-btn.has-filter {
+            border-color: #E50914;
+            color: #ffffff;
+        }
+        .filter-icon-btn.has-filter::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #E50914;
+        }
+        .filter-lines {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3.5px;
+            width: 18px;
+        }
+        .filter-lines span {
+            display: block;
+            height: 2px;
+            background-color: #ffffff;
+            border-radius: 2px;
+        }
+        .filter-lines span:nth-child(1) { width: 18px; }
+        .filter-lines span:nth-child(2) { width: 12px; }
+        .filter-lines span:nth-child(3) { width: 7px; }
+
+        /* FILTER DROPDOWN MENU */
+        .filter-dropdown {
+            display: none;
+            position: absolute;
+            right: 16px;
+            top: 48px;
+            width: 230px;
+            max-height: 360px;
+            overflow-y: auto;
+            background: #151515;
+            border: 1px solid #2d2d2d;
+            border-radius: 14px;
+            padding: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.92);
+            z-index: 1200;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .filter-dropdown.open { display: flex; }
+        .filter-group-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 6px 10px 2px 10px;
+        }
+        .filter-option {
+            width: 100%;
+            text-align: left;
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: transparent;
+            border: none;
+            color: #e0e0e0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filter-option:active, .filter-option.active {
+            background: #E50914;
+            color: #ffffff;
+        }
+
+        /* TOP 10 TRENDING SLIDER */
+        .trending-section { padding: 6px 0 8px 0; }
         .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 16px 10px 16px;
+            padding: 6px 16px 10px 16px;
         }
-        .section-title { font-size: 15px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .section-sub {
+            font-size: 11px;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .trending-track {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 16px 8px 16px;
+            scrollbar-width: none;
+        }
+        .trending-track::-webkit-scrollbar { display: none; }
+
+        .trend-card {
+            position: relative;
+            flex: 0 0 78%;
+            max-width: 310px;
+            height: 175px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #181818;
+            border: 1px solid #262626;
+            scroll-snap-align: start;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+        }
+        .trend-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .trend-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.92) 8%, rgba(0,0,0,0.3) 55%, rgba(0,0,0,0.1) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 12px;
+        }
+        .trend-rank-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(229, 9, 20, 0.92);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+        }
+        .trend-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-right: 44px;
+        }
+        .trend-play-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.7);
+        }
+        .trend-play-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #0b0b0b;
+            margin-left: 2px;
+        }
 
         /* MOVIE GRID */
         .movie-grid {
@@ -119,7 +350,7 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 14px;
             padding: 0 16px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .movie-card {
@@ -147,7 +378,6 @@
             display: block;
         }
 
-        /* कोने में बड़ा, मोटा और हार्ड White Play बटन */
         @keyframes hardPlayBlink {
             0%, 100% {
                 transform: scale(1);
@@ -175,7 +405,6 @@
             animation: hardPlayBlink 1.6s infinite ease-in-out;
             pointer-events: none;
         }
-
         .play-overlay-icon svg {
             width: 24px;
             height: 24px;
@@ -186,11 +415,7 @@
             margin-left: 2px;
         }
 
-        .card-info-box {
-            display: flex;
-            flex-direction: column;
-            padding: 8px 10px;
-        }
+        .card-info-box { display: flex; flex-direction: column; padding: 8px 10px; }
         .card-title {
             font-size: 13px;
             font-weight: 700;
@@ -202,12 +427,7 @@
             margin-bottom: 4px;
             line-height: 1.3;
         }
-        .card-meta-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-        }
+        .card-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
         .badge-hd {
             background-color: #022c22;
             color: #34d399;
@@ -218,6 +438,28 @@
             border-radius: 4px;
         }
         .card-year { color: #888; }
+
+        /* SIMPLE MORE BUTTON */
+        .more-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 4px 16px 24px 16px;
+        }
+        .more-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: none;
+        }
+        .more-btn:active {
+            background: #E50914;
+            border-color: #E50914;
+        }
 
         /* BOTTOM NAV: Home + Telegram */
         .bottom-nav-bar {
@@ -265,12 +507,9 @@
             z-index: 200000;
             overflow: hidden;
         }
-
-        /* FLOATING TOP BAR */
         .modal-top-nav {
             position: fixed;
-            top: 0;
-            left: 0;
+            top: 0; left: 0;
             width: 100%;
             display: flex;
             align-items: center;
@@ -302,8 +541,6 @@
             align-items: center;
             gap: 5px;
         }
-
-        /* CENTERED 16:9 VIDEO PLAYER */
         .video-wrapper {
             position: relative;
             width: 100%;
@@ -315,47 +552,30 @@
             justify-content: center;
             overflow: hidden;
         }
-        .video-wrapper iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
-
-        /* INVISIBLE WALL - MoviesDrive लोगो पर क्लिक ब्लॉक करेगा */
+        .video-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
         .invisible-click-blocker {
             position: absolute;
-            top: 0;
-            right: 0;
-            width: 175px;
-            height: 62px;
+            top: 0; right: 0;
+            width: 175px; height: 62px;
             background: transparent;
             z-index: 99999;
             pointer-events: auto;
             cursor: default;
         }
-
-        /* FULLSCREEN MODE: ऊपर के सारे बटन पूरी तरह हाइड हो जाएँगे */
-        .player-modal.is-fullscreen .modal-top-nav {
-            display: none !important;
-        }
+        .player-modal.is-fullscreen .modal-top-nav { display: none !important; }
         .player-modal.is-fullscreen .video-wrapper {
             position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
+            top: 0 !important; left: 0 !important;
+            width: 100vw !important; height: 100vh !important;
             max-width: none !important;
             aspect-ratio: 16 / 9 !important;
             z-index: 999999 !important;
         }
-
         @media screen and (orientation: portrait) {
             .player-modal.is-fullscreen .video-wrapper {
                 width: 100vh !important;
                 height: 100vw !important;
-                top: 50% !important;
-                left: 50% !important;
+                top: 50% !important; left: 50% !important;
                 transform: translate(-50%, -50%) rotate(90deg) !important;
             }
         }
@@ -373,28 +593,18 @@
             padding: 24px;
             text-align: center;
         }
-        .app-only-lock h2 {
-            font-size: 20px;
-            margin-bottom: 10px;
-            color: #E50914;
-        }
-        .app-only-lock p {
-            font-size: 14px;
-            color: #ccc;
-            max-width: 320px;
-            line-height: 1.5;
-            margin-bottom: 20px;
-        }
-        .app-only-lock a {
+        .app-only-lock h2 { font-size: 20px; margin-bottom: 10px; color: #E50914; }
+        .app-only-lock p { font-size: 14px; color: #ccc; max-width: 320px; line-height: 1.5; margin-bottom: 20px; }
+        .app-only-lock button {
             background: #29a9eb;
             color: #fff;
-            text-decoration: none;
+            border: none;
             padding: 10px 22px;
             border-radius: 25px;
             font-size: 13px;
             font-weight: 700;
+            cursor: pointer;
         }
-
         .body-locked { overflow: hidden !important; height: 100vh !important; }
     </style>
 </head>
@@ -404,7 +614,7 @@
     <div class="app-only-lock" id="appOnlyLock">
         <h2>⚠️ App Required</h2>
         <p>यह वीडियो सिर्फ़ <b>Sk CineBuzz Player</b> Android APK ऐप में ही चलता है। कृपया इसे Chrome के बजाय हमारे ऑफ़िशियल ऐप में खोलें।</p>
-        <a href="https://t.me/skcinebuzz" target="_blank" rel="noopener noreferrer">Telegram से APK डाउनलोड करें</a>
+        <button onclick="openTelegram('skcinebuzz')">Telegram से APK डाउनलोड करें</button>
     </div>
 
     <main id="appMainContent">
@@ -422,12 +632,12 @@
                 </svg>
                 <h1>Sk CineBuzz Player</h1>
             </div>
-            <a href="https://t.me/allchannel97" target="_blank" rel="noopener noreferrer" class="notif-btn" aria-label="Notifications">
+            <button onclick="openTelegram('allchannel97')" class="notif-btn" aria-label="Notifications">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
                 </svg>
                 <span class="notif-dot"></span>
-            </a>
+            </button>
         </header>
 
         <!-- SEARCH -->
@@ -439,31 +649,70 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                 </span>
-                <input type="text" id="searchBox" class="search-input" placeholder="Search Movies..." oninput="filterMovies()" autocomplete="off">
+                <input type="text" id="searchBox" class="search-input" placeholder="Search Movies, Series..." oninput="applyFilters()" autocomplete="off">
             </div>
+        </section>
+
+        <!-- CATEGORY BAR + UNIVERSAL 3-LINE FILTER BUTTON -->
+        <div class="top-cat-wrapper">
+            <div class="main-cat-row">
+                <div class="category-bar" id="mainCategoryBar">
+                    <button class="cat-chip active" data-cat="all" onclick="selectMainCategory('all', this)">All</button>
+                    <button class="cat-chip" data-cat="movies" onclick="selectMainCategory('movies', this)">Movies</button>
+                    <button class="cat-chip" data-cat="series" onclick="selectMainCategory('series', this)">Web Series</button>
+                    <button class="cat-chip" data-cat="kdrama" onclick="selectMainCategory('kdrama', this)">K-Drama</button>
+                    <button class="cat-chip" data-cat="anime" onclick="selectMainCategory('anime', this)">Anime</button>
+                </div>
+
+                <button class="filter-icon-btn" id="filterBtn" onclick="toggleFilterDropdown(event)" aria-label="Filter">
+                    <div class="filter-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span>Filter</span>
+                </button>
+            </div>
+
+            <div class="filter-dropdown" id="filterDropdown"></div>
+        </div>
+
+        <!-- TOP 10 TRENDING SLIDER -->
+        <section class="trending-section" id="trendingSection">
+            <div class="section-header">
+                <h2 class="section-title">🔥 Top 10 Trending</h2>
+                <span class="section-sub">Swipe →</span>
+            </div>
+            <div class="trending-track" id="trendingTrack"></div>
         </section>
 
         <!-- SECTION TITLE -->
         <div class="section-header">
-            <h2 class="section-title">🎬 All Movies</h2>
+            <h2 class="section-title" id="gridSectionTitle">🎬 All Movies & Series</h2>
+            <span class="section-sub" id="movieCountLabel"></span>
         </div>
 
         <!-- MOVIE GRID -->
         <div class="movie-grid" id="moviesContainer"></div>
+
+        <!-- SIMPLE MORE BUTTON -->
+        <div class="more-wrap">
+            <button class="more-btn" id="moreBtn" onclick="loadMoreMovies()">More</button>
+        </div>
     </main>
 
-    <!-- BOTTOM NAV: Home + Telegram -->
+    <!-- BOTTOM NAV -->
     <nav class="bottom-nav-bar">
-        <button class="bottom-nav-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <button class="bottom-nav-item active" onclick="goHome()">
             <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
             <span>Home</span>
         </button>
-        <a href="https://t.me/skcinebuzz" target="_blank" rel="noopener noreferrer" class="bottom-nav-item tg-item">
+        <button class="bottom-nav-item tg-item" onclick="openTelegram('skcinebuzz')">
             <svg viewBox="0 0 24 24">
                 <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
             </svg>
             <span>Telegram</span>
-        </a>
+        </button>
     </nav>
 
     <!-- CLEAN FULL-BLACK VIDEO PLAYER SCREEN -->
@@ -479,19 +728,115 @@
         </div>
 
         <div class="video-wrapper" id="videoWrapper">
-            <!-- Invisible Wall -->
             <div class="invisible-click-blocker" onclick="event.stopPropagation(); event.preventDefault();"></div>
             <iframe id="videoIframe" src="" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
         </div>
     </div>
 
     <script>
-        /* अपनी JSON फ़ाइल का RAW लिंक यहाँ डालें */
         const JSON_URL = "https://raw.githubusercontent.com/ndtflow-lang/ndtflow/refs/heads/main/movies_play.json";
+        // Firebase Realtime Database URL (सिर्फ़ Top 10 Trending बैनर के लिए)
+        const FIREBASE_DB_URL = "https://skplayear-9adb3-default-rtdb.firebaseio.com";
 
+        const BATCH_SIZE = 60;
         let allVideos = [];
+        let filteredVideos = [];
+        let trendingCounts = {};
+        let currentMainCategory = "all";
+        let currentSubFilter = "all";
+        let currentSubLabel = "All";
+        let visibleCount = BATCH_SIZE;
+        let detectedLanguages = [];
+        let autoSlideTimer = null;
+        let isUserTouchingSlider = false;
 
-        // Android APK (WebView) चेकर
+        const KNOWN_LANGUAGES = [
+            { key: "english", label: "English Movie", regex: /\b(english|eng)\b/i },
+            { key: "hindi", label: "Hindi Movie", regex: /\b(hindi|hin)\b/i },
+            { key: "telugu", label: "Telugu", regex: /\b(telugu|tel)\b/i },
+            { key: "tamil", label: "Tamil", regex: /\b(tamil|tam)\b/i },
+            { key: "malayalam", label: "Malayalam", regex: /\b(malayalam|mal)\b/i },
+            { key: "kannada", label: "Kannada", regex: /\b(kannada|kan)\b/i },
+            { key: "punjabi", label: "Punjabi", regex: /\b(punjabi|pun)\b/i },
+            { key: "bengali", label: "Bengali", regex: /\b(bengali|bangla)\b/i },
+            { key: "marathi", label: "Marathi", regex: /\b(marathi)\b/i },
+            { key: "gujarati", label: "Gujarati", regex: /\b(gujarati)\b/i },
+            { key: "bhojpuri", label: "Bhojpuri", regex: /\b(bhojpuri)\b/i },
+            { key: "korean", label: "Korean", regex: /\b(korean|kor)\b/i },
+            { key: "japanese", label: "Japanese", regex: /\b(japanese|jap)\b/i },
+            { key: "chinese", label: "Chinese", regex: /\b(chinese|mandarin)\b/i },
+            { key: "spanish", label: "Spanish", regex: /\b(spanish|esp)\b/i },
+            { key: "french", label: "French", regex: /\b(french)\b/i }
+        ];
+
+        const TYPE_FILTERS = [
+            { key: "all", label: "All (Clear Filter)" },
+            { key: "bollywood", label: "Bollywood Movie" },
+            { key: "hollywood", label: "Hollywood Movie" },
+            { key: "webseries", label: "Web Series Movie" },
+            { key: "anime", label: "Anime Movie" },
+            { key: "latest", label: "2025–2026 Latest" }
+        ];
+
+        // Firebase safe key बनाने के लिए
+        function getMovieKey(item) {
+            const raw = (item.title || item.link || "item").toLowerCase();
+            return raw.replace(/[^a-z0-9]/g, "_").slice(0, 120);
+        }
+
+        // Firebase से Trending views लाना
+        async function fetchTrendingFromFirebase() {
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/trending.json`, { cache: "no-store" });
+                const data = await res.json();
+                if (data && typeof data === "object") {
+                    trendingCounts = data;
+                }
+            } catch (e) {
+                trendingCounts = {};
+            }
+        }
+
+        // किसी मूवी के प्ले होने पर Firebase में उसका count +1 करना
+        async function recordTrendingView(item) {
+            try {
+                const key = getMovieKey(item);
+                const current = Number(trendingCounts[key] || 0);
+                const next = current + 1;
+                trendingCounts[key] = next;
+
+                await fetch(`${FIREBASE_DB_URL}/trending/${key}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(next)
+                });
+                updateTrendingBanner();
+            } catch (e) {}
+        }
+
+        // Trending Top 10 list तैयार करके बैनर में दिखाना
+        function updateTrendingBanner() {
+            if (!allVideos.length) return;
+            const ranked = [...allVideos].sort((a, b) => {
+                const countA = Number(trendingCounts[getMovieKey(a)] || 0);
+                const countB = Number(trendingCounts[getMovieKey(b)] || 0);
+                return countB - countA;
+            });
+            renderTrending(ranked.slice(0, 10));
+        }
+
+        function openTelegram(username) {
+            const webUrl = `https://t.me/${username}`;
+            const intentUrl = `intent://resolve?domain=${username}#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+            const isAndroid = /android/i.test(navigator.userAgent || "");
+
+            if (isAndroid) {
+                window.location.href = intentUrl;
+            } else {
+                window.open(webUrl, "_blank", "noopener,noreferrer");
+            }
+        }
+
         function isInsideApkWebView() {
             const ua = navigator.userAgent || "";
             const isAndroidWebView = /\bwv\b/i.test(ua) || /Version\/\d+\.\d+\s+Chrome\//i.test(ua);
@@ -509,19 +854,263 @@
             return true;
         }
 
+        function isSeriesTitle(title) {
+            return /(season|\bs0?\d+|\bs1\d+|\bs2\d+|episode|\bep[\s._-]?\d+|series|complete|all episodes)/i.test(title);
+        }
+
+        function detectLanguagesFromJSON(videos) {
+            detectedLanguages = KNOWN_LANGUAGES.filter(lang =>
+                videos.some(v => lang.regex.test(v.title || ""))
+            );
+        }
+
+        function matchesSubFilter(title, sub) {
+            if (sub === "all") return true;
+
+            if (sub === "english") {
+                return /\b(english|eng)\b/i.test(title) && !/\b(hindi|hin)\b/i.test(title);
+            }
+            if (sub === "hindi") {
+                return /\b(hindi|hin)\b/i.test(title);
+            }
+            if (sub === "bollywood") {
+                return /\b(bollywood|hindi|hin)\b/i.test(title) && !/\b(hollywood|telugu|tamil|malayalam|kannada)\b/i.test(title);
+            }
+            if (sub === "hollywood") {
+                return /\b(hollywood|english|eng)\b/i.test(title) && !/\b(bollywood|telugu|tamil|malayalam|kannada)\b/i.test(title);
+            }
+            if (sub === "webseries") {
+                return isSeriesTitle(title);
+            }
+            if (sub === "anime") {
+                return /(anime|japanese|crunchyroll|naruto|one[\s._-]*piece|jujutsu|demon[\s._-]*slayer|attack[\s._-]*on[\s._-]*titan|solo[\s._-]*leveling)/i.test(title);
+            }
+            if (sub === "latest") {
+                return /(2025|2026)/.test(title);
+            }
+
+            const langObj = KNOWN_LANGUAGES.find(l => l.key === sub);
+            if (langObj) return langObj.regex.test(title);
+
+            return true;
+        }
+
+        function matchesFilters(item) {
+            const title = (item.title || "").toLowerCase();
+
+            let catOk = true;
+            if (currentMainCategory === "movies") catOk = !isSeriesTitle(title);
+            else if (currentMainCategory === "series") catOk = isSeriesTitle(title);
+            else if (currentMainCategory === "kdrama") catOk = /(korean|k[\s._-]*drama|korea)/i.test(title);
+            else if (currentMainCategory === "anime") catOk = /(anime|japanese|crunchyroll|naruto|one[\s._-]*piece|jujutsu|demon[\s._-]*slayer|attack[\s._-]*on[\s._-]*titan|solo[\s._-]*leveling)/i.test(title);
+
+            if (!catOk) return false;
+            return matchesSubFilter(title, currentSubFilter);
+        }
+
+        function buildFilterDropdown() {
+            const dd = document.getElementById("filterDropdown");
+            dd.innerHTML = "";
+
+            const typeLabel = document.createElement("div");
+            typeLabel.className = "filter-group-label";
+            typeLabel.textContent = "Category Filter";
+            dd.appendChild(typeLabel);
+
+            TYPE_FILTERS.forEach(o => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "filter-option" + (o.key === currentSubFilter ? " active" : "");
+                btn.textContent = o.label;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    selectSubFilter(o.key, o.label);
+                };
+                dd.appendChild(btn);
+            });
+
+            if (detectedLanguages.length > 0) {
+                const langLabel = document.createElement("div");
+                langLabel.className = "filter-group-label";
+                langLabel.textContent = "Language Filter";
+                dd.appendChild(langLabel);
+
+                detectedLanguages.forEach(o => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "filter-option" + (o.key === currentSubFilter ? " active" : "");
+                    btn.textContent = o.label;
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        selectSubFilter(o.key, o.label);
+                    };
+                    dd.appendChild(btn);
+                });
+            }
+
+            document.getElementById("filterBtn").classList.toggle("has-filter", currentSubFilter !== "all");
+        }
+
+        function selectMainCategory(cat, btn) {
+            currentMainCategory = cat;
+            currentSubFilter = "all";
+            currentSubLabel = "All";
+            document.getElementById("filterDropdown").classList.remove("open");
+            document.querySelectorAll("#mainCategoryBar .cat-chip").forEach(c => c.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+
+            buildFilterDropdown();
+            updateSectionTitle();
+            applyFilters();
+        }
+
+        function selectSubFilter(sub, label) {
+            currentSubFilter = sub;
+            currentSubLabel = label;
+            document.getElementById("filterDropdown").classList.remove("open");
+            buildFilterDropdown();
+            updateSectionTitle();
+            applyFilters();
+        }
+
+        function updateSectionTitle() {
+            const titleMap = {
+                all: "🎬 All Movies & Series",
+                movies: "🎬 Movies",
+                series: "📺 Web Series",
+                kdrama: "🇰🇷 K-Drama",
+                anime: "🎌 Anime"
+            };
+            const base = titleMap[currentMainCategory] || "🎬 All Movies";
+            document.getElementById("gridSectionTitle").textContent =
+                currentSubFilter === "all" ? base : `${base} • ${currentSubLabel}`;
+        }
+
+        function toggleFilterDropdown(e) {
+            e.stopPropagation();
+            buildFilterDropdown();
+            document.getElementById("filterDropdown").classList.toggle("open");
+        }
+
+        document.addEventListener("click", (e) => {
+            const dd = document.getElementById("filterDropdown");
+            const btn = document.getElementById("filterBtn");
+            if (dd && !dd.contains(e.target) && !btn.contains(e.target)) {
+                dd.classList.remove("open");
+            }
+        });
+
+        function goHome() {
+            document.getElementById("searchBox").value = "";
+            const allBtn = document.querySelector('#mainCategoryBar .cat-chip[data-cat="all"]');
+            selectMainCategory("all", allBtn);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
         async function loadVideos() {
             const container = document.getElementById("moviesContainer");
-            if (!JSON_URL || JSON_URL.trim() === "") {
-                container.innerHTML = "<p style='color:#888; font-size:13px; grid-column:span 2; text-align:center; padding:30px;'>JSON लिंक जोड़ा नहीं गया है। कृपया <b>JSON_URL</b> में अपनी फ़ाइल का लिंक डालें।</p>";
-                return;
-            }
             try {
-                const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+                const [res] = await Promise.all([
+                    fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" }),
+                    fetchTrendingFromFirebase()
+                ]);
                 const data = await res.json();
                 allVideos = Array.isArray(data) ? data : [];
-                renderVideos(allVideos);
+                detectLanguagesFromJSON(allVideos);
+                buildFilterDropdown();
+                updateTrendingBanner();
+                applyFilters();
             } catch (err) {
                 container.innerHTML = "<p style='color:#e50914; font-size:13px; grid-column:span 2; text-align:center; padding:30px;'>JSON लोड करने में दिक्कत आई। कृपया लिंक जांचें।</p>";
+            }
+        }
+
+        function renderTrending(list) {
+            const track = document.getElementById("trendingTrack");
+            const section = document.getElementById("trendingSection");
+            track.innerHTML = "";
+
+            if (!list || list.length === 0) {
+                section.style.display = "none";
+                return;
+            }
+            section.style.display = "block";
+
+            list.forEach((item, idx) => {
+                const card = document.createElement("div");
+                card.className = "trend-card";
+                card.onclick = () => openPlayer(item);
+
+                const imgUrl = item.image || item.thumbnail || "";
+                card.innerHTML = `
+                    <img src="${imgUrl}" alt="${item.title || ''}" loading="lazy">
+                    <div class="trend-overlay">
+                        <span class="trend-rank-badge">#${idx + 1} Trending</span>
+                        <div class="trend-title">${item.title || 'Untitled'}</div>
+                        <div class="trend-play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>
+                        </div>
+                    </div>
+                `;
+                track.appendChild(card);
+            });
+
+            setupAutoSlider(track);
+        }
+
+        function setupAutoSlider(track) {
+            if (autoSlideTimer) clearInterval(autoSlideTimer);
+
+            track.addEventListener("touchstart", () => { isUserTouchingSlider = true; }, { passive: true });
+            track.addEventListener("touchend", () => {
+                setTimeout(() => { isUserTouchingSlider = false; }, 2200);
+            }, { passive: true });
+            track.addEventListener("pointerdown", () => { isUserTouchingSlider = true; }, { passive: true });
+            track.addEventListener("pointerup", () => {
+                setTimeout(() => { isUserTouchingSlider = false; }, 2200);
+            }, { passive: true });
+
+            autoSlideTimer = setInterval(() => {
+                if (isUserTouchingSlider) return;
+                const card = track.querySelector(".trend-card");
+                if (!card) return;
+                const step = card.offsetWidth + 12;
+                const maxScroll = track.scrollWidth - track.clientWidth;
+
+                if (track.scrollLeft >= maxScroll - 10) {
+                    track.scrollTo({ left: 0, behavior: "smooth" });
+                } else {
+                    track.scrollBy({ left: step, behavior: "smooth" });
+                }
+            }, 3500);
+        }
+
+        function applyFilters() {
+            const query = document.getElementById("searchBox").value.trim().toLowerCase();
+            filteredVideos = allVideos.filter(v => {
+                const titleOk = (v.title || "").toLowerCase().includes(query);
+                return titleOk && matchesFilters(v);
+            });
+
+            visibleCount = BATCH_SIZE;
+            document.getElementById("movieCountLabel").textContent = `${filteredVideos.length} items`;
+            renderVideos(filteredVideos.slice(0, visibleCount));
+            updateMoreBtn();
+        }
+
+        function loadMoreMovies() {
+            visibleCount += BATCH_SIZE;
+            renderVideos(filteredVideos.slice(0, visibleCount));
+            updateMoreBtn();
+        }
+
+        function updateMoreBtn() {
+            const btn = document.getElementById("moreBtn");
+            if (visibleCount < filteredVideos.length) {
+                btn.style.display = "inline-block";
+                btn.textContent = "More";
+            } else {
+                btn.style.display = "none";
             }
         }
 
@@ -562,17 +1151,12 @@
             });
         }
 
-        function filterMovies() {
-            const query = document.getElementById("searchBox").value.trim().toLowerCase();
-            const filtered = allVideos.filter(v => (v.title || "").toLowerCase().includes(query));
-            renderVideos(filtered);
-        }
-
         function openPlayer(movie) {
             if (!isInsideApkWebView()) {
                 enforceAppOnly();
                 return;
             }
+            recordTrendingView(movie);
             const url = movie.link || movie.embed_url || "";
             document.getElementById("videoIframe").src = url;
             const modal = document.getElementById("playerModal");
@@ -643,6 +1227,7 @@
         });
 
         document.addEventListener("DOMContentLoaded", () => {
+            buildFilterDropdown();
             if (enforceAppOnly()) {
                 loadVideos();
             }
